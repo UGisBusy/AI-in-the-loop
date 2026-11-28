@@ -65,7 +65,7 @@ Since C7 ([#27](https://github.com/sohanksome/PR-message-quality-assurance-bot/p
 
 ### Outside testers: does the bot ask for what people ask for?
 
-D3 ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)) asked two people outside the team, in writing, what they would ask a contributor to change on two linkedin-mcp-server PRs, then showed them the bot's comment. The comparison is in the design rationale; the results in short:
+D3 ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)) asked two people outside the team, in writing, what they would ask a contributor to change on two linkedin-mcp-server PRs, then showed them the bot's comment. The comparison is in [design_rationale.md](design_rationale.md); the results in short:
 
 - On the weak PR (#1561), the bot asked for everything both testers asked for about the problem and the summary. Both testers judged the complete PR (#1530) ready to merge, as the bot did.
 - **The bot was more lenient than both testers about verification:** they wanted concrete results showing that different page numbers return different people; the bot passed the Verification points.
