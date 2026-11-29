@@ -7,12 +7,12 @@
 ## 2026-11-21 — GH action to activate bot review
 **Why:** No backend required, easy to setup\
 **Alternative rejected:** Host backend sever (python Fast API or some JS stuff)\
-**Led by:** UGisBusy
+**Led by:** UG (UGisBusy)
 
 ## 2026-11-21 — Only allowed user can request bot review
 **Why:** Prevent burning tokens from spamming reviews\
 **Alternative rejected:** auto-review on every PR push, or letting anyone (including the pr author) trigger it\
-**Led by:** UGisBusy
+**Led by:** UG (UGisBusy)
 
 ## 2026-11-21 — Store API key in the GH repo secret
 **Why:** To make GH action able to access it, though this introduce some issues:
@@ -21,7 +21,19 @@
 3. Review bot users can still spam requests
 
 **Alternative rejected:** avoid this if we're using backend sever approach\
-**Led by:** UGisBusy
+**Led by:** UG (UGisBusy)
+
+## 2026-11-26 — Finish the current prototype for CP2, sandbox after
+**What:** We finish the review prototype from [#9](https://github.com/sohanksome/AI-in-the-loop-lab-3/pull/9) for CP2 and build the sandbox reviewer after CP2.\
+**Why:** We liked the sandbox idea, because the current approach doesn't scale well. The prototype from [#9](https://github.com/sohanksome/AI-in-the-loop-lab-3/pull/9) already exists, and CP2 is due Sunday.\
+**Alternative rejected:** Building the sandbox reviewer before CP2.\
+**Led by:** Daniel proposed the sandbox, and all four of us decided in the meeting on 26 Nov.
+
+## 2026-11-26 — CP2 code steward rotation 1 review status
+**What:**
+1. **C1** ([#9](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/9)): approved, then merged by UG, the author, on Fri 27 Nov
+
+**Led by:** Daniel Sticker (stickerdaniel)
 
 ## 2026-11-27 — CP2 code steward rotation
 **What:** Daniel Sticker (stickerdaniel) is the code steward on Thu 26 Nov, UG on Fri 27, sohanksome on Sat 28 morning and heyvrann on Sat 28 afternoon. The steward reviews and merges the PRs that are ready during the slot, never their own.\
@@ -29,20 +41,18 @@
 **Alternative rejected:** Merging everything on merge day.\
 **Led by:** Daniel Sticker (stickerdaniel), proposed in the CP2 plan ([#16](https://github.com/sohanksome/AI-in-the-loop-lab-3/pull/16))
 
-## 2026-11-27 — CP2 code steward rotation 1 review status
-**What:**
-1. **C1**: approved and merged
-2. **D2**: approved and merged
-
-**Led by:** Daniel Sticker (stickerdaniel)
-
 ## 2026-11-27 — CP2 code steward rotation 2 review status
 **What:**
-1. **C2**: approved and merged
-2. **C3**: approved and merged
-3. **C4**: approved and merged
-4. **C7**: approved and merged
+1. **C2** ([#20](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/20)): approved and merged
+2. **C3** ([#21](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/21)): approved and merged
+3. **C4** ([#23](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/23)): approved, then merged by sohanksome, the author
 
+**Led by:** UG (UGisBusy)
+
+## 2026-11-27 — Keep the evaluation contexts on Google Drive (C6)
+**What:** The saved PR contexts in `bot/evaluation/contexts/` and the run results in `bot/evaluation/out/` stay out of git and are shared on Google Drive. `repeat.py` runs only the contexts that are present.\
+**Why:** The 4 contexts are about 780 KB of copied PR data, and a reviewer only needs them to rerun the evaluation.\
+**Alternative rejected:** Committing them, or trimming them, which would measure a prompt the bot never sends.\
 **Led by:** UG (UGisBusy)
 
 ## 2026-11-28 — CP2 code steward rotation 3 review status
@@ -50,30 +60,20 @@
 1. **[#22](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/22)** (record the CP2 scope and rotation): approved and merged
 2. **[#26](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/26)** (handle an empty commit message): merged after Daniel's approval
 3. **C6** ([#25](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/25)): first requested changes, because a `fail_if` example quotes one of the evaluated PRs, then approved and merged
-4. **D1** and **D2** ([#18](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/18)): approved and merged
-5. **D4** ([#31](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/31)): approved and merged
-6. **D3** ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)): my own PR, left for another steward to review and merge
-7. **C8** ([#30](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/30)): approved by Daniel and merged by heyvrann, not reviewed by me
+4. **C7** ([#27](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/27)): approved by Daniel and merged by heyvrann, the author, not reviewed by sohanksome
+5. **D1** and **D2** ([#18](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/18)): approved and merged on Sun 29 Nov
+6. **D4** ([#31](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/31)): approved and merged on Sun 29 Nov
+7. **D3** ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)): sohanksome's own PR, left for another steward to review and merge
 
 **Led by:** sohanksome
 
 ## 2026-11-28 — CP2 code steward rotation 4 review status
 **What:**
-1. **C5**: approved and merged
-2. **D3**: TBD
+1. **C5** ([#29](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/29)): approved and merged
+2. **C8** ([#30](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/30)): approved by Daniel and merged by heyvrann, the author
+3. **D3** ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)): approved, not merged yet
 
 **Led by:** heyvrann
-
-## 2026-11-27 — Keep the evaluation contexts on Google Drive (C6)
-**What:** The saved PR contexts in `bot/evaluation/contexts/` and the run results in `bot/evaluation/out/` stay out of git and are shared on Google Drive. `repeat.py` runs only the contexts that are present.\
-**Why:** The 4 contexts are about 780 KB of copied PR data, and a reviewer only needs them to rerun the evaluation.\
-**Alternative rejected:** Committing them, or trimming them, which would measure a prompt the bot never sends.\
-**Led by:** UG (UGisBusy)
-## 2026-11-26 — Finish the current prototype for CP2, sandbox after
-**What:** We finish the review prototype from [#9](https://github.com/sohanksome/AI-in-the-loop-lab-3/pull/9) for CP2 and build the sandbox reviewer after CP2.\
-**Why:** We liked the sandbox idea, because the current approach doesn't scale well. The prototype from [#9](https://github.com/sohanksome/AI-in-the-loop-lab-3/pull/9) already exists, and CP2 is due Sunday.\
-**Alternative rejected:** Building the sandbox reviewer before CP2.\
-**Led by:** Daniel proposed the sandbox, and all four of us decided in the meeting on 26 Nov.
 
 ## 2026-11-28 — Price each review from a hard-coded price table (C7)
 **What:** `report.json` gets a `usage` field with the review's input, output and cache tokens and its cost in USD. `bot/cost.py` computes the USD from the token counts the API returns and a price table copied from Anthropic's pricing page, with the date it was checked. With server-side fallbacks, every attempt is added up at its own model's price.\
