@@ -148,7 +148,14 @@ Only one conflict was in code: `bot/review.py` between #23 and #21, resolved by 
 1. **What made merging harder than it needed to be?** Every PR edited the same two files: it ticked its own row in the README progress table and added a steward entry to DECISIONS.md.
 2. **One habit we will change for Phase 3:** only the steward updates the progress table and the steward entry, once per slot, so feature PRs don't touch the README or DECISIONS.md.
 3. **Could each of us run the prototype and do the main task without help?**
-   - UGisBusy: unconfirmed
+
+   **yes**: a full `/review` works on the latest `main`.\
+   **partly**: everything works except the API call. From a fresh clone, the tests pass, and `--dummy` and `--dry-run` work.\
+   **no**: anything less than that.
+
+   Each of us records the evidence in a comment on [PR #34](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/34).
+
+   - UGisBusy: partly
    - stickerdaniel: unconfirmed
    - sohanksome: unconfirmed
    - heyvrann: unconfirmed
@@ -158,7 +165,7 @@ Only one conflict was in code: `bot/review.py` between #23 and #21, resolved by 
 ## Quick checklist
 
 ☐ The merge plan was in `DECISIONS.md` before the session started (no, written afterwards)\
-☑ All four of us were there (asynchronously, across the PRs on GitHub, not in one shared session)\
+☐ All four of us were there (asynchronously, across the PRs on GitHub, not in one shared session)\
 ☑ Every open PR was merged or closed with a reason\
 ☐ Tests and the app were run on `main` after each merge (only re-run on Sun 29 on each merge commit, with `--dummy` and `--dry-run`)\
 ☐ Someone other than the steward ran the fresh-clone test (only ran the non-API features.)\
