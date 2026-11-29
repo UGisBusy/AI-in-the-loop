@@ -5,7 +5,7 @@
 - **How we merged instead.** On 26 Nov we decided to **merge as we go**: each code steward reviewed and merged the PRs that were ready during their slot (Daniel Thu 26, UG Fri 27, sohanksome Sat 28 morning, heyvrann Sat 28 afternoon), so that merge day would stay small (DECISIONS.md, "2026-11-27 — CP2 code steward rotation").
 - **What counts as merge day here.** At our online meeting on 26 Nov, we planned merge day for 28 Nov ([CP2 plan, S3](cp2-plan.md)). Because we merged as we went, the merging really happened from 26 to 29 Nov. This worksheet treats that whole stretch as merge day and covers **every PR merged so far**.
 - **Sources.** The merged PRs [#9](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/9) and [#14](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/14) to [#32](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/32), the review comments on them, issue [#33](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/33), the steward entries in DECISIONS.md, and our own memory.
-- **How we agreed on this worksheet.** One of us opened a PR with a draft, we discussed it on the PR, and it was merged only after all four of us approved it.
+- **How we agree on this worksheet.** One of us opens a PR with the draft, and we discuss it there. The other three approve it on GitHub, and the author confirms in a PR comment. We merge it only after all four of us have confirmed.
 
 ---
 
@@ -69,7 +69,7 @@ Our merge plan was not a single DECISIONS.md entry. It was spread across three p
 
 We had no call to agree on the order. Each steward merged what was ready during their slot. Below, the driver is whoever brought the branch up to date with `main` and merged it, and the reviewer is whoever approved it.
 
-| Merge # | Driver | Reviewer on screen |
+| Merge # | Driver | GitHub reviewer |
 |---|---|---|
 | 1, #16 | heyvrann merged | sohanksome |
 | 2, #17 | UGisBusy merged | UGisBusy |
@@ -97,27 +97,27 @@ All four of us drove at least one merge. Six PRs were merged by their own author
 
 ## Part 2 ★ | Merge one at a time
 
-| # | PR | Conflicts? (where) | How we resolved them | Tests after merge (pass / fail) | App runs on `main`? |
+| # | PR | Conflicts? (where) | How we resolved them | Tests after merge (Sun 29 rerun) | App runs on `main`? (Sun 29 rerun) |
 |---|---|---|---|---|---|
 | 1 | #16, Thu 20:59 | No | - | no bot code on `main` yet | - |
 | 2 | #17, Thu 21:56 | No | - | no bot code on `main` yet | - |
 | 3 | #14, Thu 22:00 | No | - | no bot code on `main` yet | - |
-| 4 | #9, Fri 16:09 | Yes, `README.md`: the branch still had the old progress section, which clashed with #16's new table | UG removed the old section on the branch before merging (f8c79b6) | pass, no tests yet | yes: `/review`, new options `--dummy`, `--dry-run` |
-| 5 | #19, Fri 17:13 | No | - | pass, no tests yet | yes: `/review` |
-| 6 | #20, Fri 18:42 | No | - | pass, 4 tests | yes: `/review` |
-| 7 | #21, Fri 19:14 | No | - | pass, 13 tests | yes: `/review` |
-| 8 | #23, Fri 21:07 | Yes, `bot/review.py` and `README.md`, with #21 (e1981fd, by sohanksome) | Kept both sides: save the context, then run the script checks | pass, 18 tests | yes: `/review`, new local options `--save-context`, `--context-file` |
-| 9 | #24, Fri 21:13 | No conflict, but #23 had just added `bot/test_context_file.py` in the old place | Daniel moved that file into `bot/tests` too (7c87397), two minutes after #23 merged | pass, 18 tests | yes: `/review` |
-| 10 | #22, Sat 11:31 | No | - | pass, 18 tests | yes: `/review` |
-| 11 | #27, Sat 12:57 | No | - | pass, 25 tests | yes: `/review` |
-| 12 | #26, Sat 12:58 | No | - | pass, 26 tests | yes: `/review` |
-| 13 | #25, Sat 16:27 | Yes, `DECISIONS.md` and the `README.md` progress table, in two updates with `main` (1ce1324 by sohanksome, 8b027c9 by UG) | Kept both sides: every rotation entry and every ticked row | pass, 51 tests | yes: `/review` |
-| 14 | #29, Sat 20:47 | No | - | pass, 51 tests | yes: `/review` |
-| 15 | #30, Sat 21:52 | No | - | pass, 66 tests | yes: `/review` |
-| 16 | #18, Sun 09:43 | Yes, `DECISIONS.md` and `README.md`, in two updates with `main` (9f2eb46 Sat 14:46, 283a923 Sun 01:36, both by UG) | Kept both sides by hand. A later commit put the old README Part 3 link back (c726079) | pass, 66 tests | yes: `/review` |
-| 17 | #31, Sun 09:45 | No | - | pass, 66 tests | yes: `/review` |
-| 18 | #28, Sun 11:05 | Yes, `DECISIONS.md` and `README.md`, in three updates with `main` (7f20049, d488d34, 7e4733d, all by sohanksome) | Kept both sides, but the merge left duplicate rows in the README table. Fixed in 14daaff, and the steward entries were rewritten to match who really merged what (eeb5c38) | pass, 66 tests | yes: `/review` |
-| 19 | #32, Sun 14:21 | No | - | pass, 66 tests | yes: `/review` |
+| 4 | #9, Fri 16:09 | Yes, `README.md`: the branch still had the old progress section, which clashed with #16's new table | UG removed the old section on the branch before merging (f8c79b6) | pass, no tests yet | yes: `--dummy`, `--dry-run` (new) |
+| 5 | #19, Fri 17:13 | No | - | pass, no tests yet | yes: `--dummy`, `--dry-run` |
+| 6 | #20, Fri 18:42 | No | - | pass, 4 tests | yes: `--dummy`, `--dry-run` |
+| 7 | #21, Fri 19:14 | No | - | pass, 13 tests | yes: `--dummy`, `--dry-run` |
+| 8 | #23, Fri 21:07 | Yes, `bot/review.py` and `README.md`, with #21 (e1981fd, by sohanksome) | Kept both sides: save the context, then run the script checks | pass, 18 tests | yes: `--dummy`, `--dry-run`, new local options `--save-context`, `--context-file` |
+| 9 | #24, Fri 21:13 | No conflict, but #23 had just added `bot/test_context_file.py` in the old place | Daniel moved that file into `bot/tests` too (7c87397), two minutes after #23 merged | pass, 18 tests | yes: `--dummy`, `--dry-run` |
+| 10 | #22, Sat 11:31 | No | - | pass, 18 tests | yes: `--dummy`, `--dry-run` |
+| 11 | #27, Sat 12:57 | No | - | pass, 25 tests | yes: `--dummy`, `--dry-run` |
+| 12 | #26, Sat 12:58 | No | - | pass, 26 tests | yes: `--dummy`, `--dry-run` |
+| 13 | #25, Sat 16:27 | Yes, `DECISIONS.md` and the `README.md` progress table, in two updates with `main` (1ce1324 by sohanksome, 8b027c9 by UG) | Kept both sides: every rotation entry and every ticked row | pass, 51 tests | yes: `--dummy`, `--dry-run` |
+| 14 | #29, Sat 20:47 | No | - | pass, 51 tests | yes: `--dummy`, `--dry-run` |
+| 15 | #30, Sat 21:52 | No | - | pass, 66 tests | yes: `--dummy`, `--dry-run` |
+| 16 | #18, Sun 09:43 | Yes, `DECISIONS.md` and `README.md`, in two updates with `main` (9f2eb46 Sat 14:46, 283a923 Sun 01:36, both by UG) | Kept both sides by hand. A later commit put the old README Part 3 link back (c726079) | pass, 66 tests | yes: `--dummy`, `--dry-run` |
+| 17 | #31, Sun 09:45 | No | - | pass, 66 tests | yes: `--dummy`, `--dry-run` |
+| 18 | #28, Sun 11:05 | Yes, `DECISIONS.md` and `README.md`, in three updates with `main` (7f20049, d488d34, 7e4733d, all by sohanksome) | Kept both sides, but the merge left duplicate rows in the README table. Fixed in 14daaff, and the steward entries were rewritten to match who really merged what (eeb5c38) | pass, 66 tests | yes: `--dummy`, `--dry-run` |
+| 19 | #32, Sun 14:21 | No | - | pass, 66 tests | yes: `--dummy`, `--dry-run` |
 
 On Sun 29 Nov, we re-ran the tests (`python -m unittest discover bot`) and the app on each merge commit. For the app, we ran `/review --dummy` and `/review --dry-run` on PR #32, the same way the workflow passes the comment to `bot/review.py`. From #23 on, we also saved a context with `--save-context` and reran it with `--context-file`, which gave the same prompt. A full `/review` needs `ANTHROPIC_API_KEY`, so we didn't run one. No merge broke `main`, so nothing was reverted.
 
@@ -159,9 +159,9 @@ Only one conflict was in code: `bot/review.py` between #23 and #21, resolved by 
 ## Quick checklist
 
 ☐ The merge plan was in `DECISIONS.md` before the session started (no, written afterwards)\
-☑ All four of us were there (we discussed online)\
+☑ All four of us were there (asynchronously, across the PRs on GitHub, not in one shared session)\
 ☑ Every open PR was merged or closed with a reason\
-☑ Tests and the app were run on `main` after each merge (re-run afterwards on each merge commit)\
+☐ Tests and the app were run on `main` after each merge (only re-run on Sun 29 on each merge commit, with `--dummy` and `--dry-run`)\
 ☐ Someone other than the steward ran the fresh-clone test (only ran the non-API features.)\
 ☑ The outcome is written under the merge plan (in DECISIONS.md, "2026-11-29 — Merge day plan and outcome")\
 ☑ This worksheet is saved as `docs/merge_day.md`
