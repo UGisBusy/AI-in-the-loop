@@ -148,11 +148,10 @@ Only one conflict was in code: `bot/review.py` between #23 and #21, resolved by 
 1. **What made merging harder than it needed to be?** Every PR edited the same two files: it ticked its own row in the README progress table and added a steward entry to DECISIONS.md.
 2. **One habit we will change for Phase 3:** only the steward updates the progress table and the steward entry, once per slot, so feature PRs don't touch the README or DECISIONS.md.
 3. **Could each of us run the prototype and do the main task without help?**
-   - UGisBusy: yes
-   - stickerdaniel: yes
-   - sohanksome: yes
-   - heyvrann: yes
-   > Each of us ran a full `/review` on an earlier version of the bot. We then ran out of API tokens, so nobody has run a full `/review` on the latest `main`. On the latest `main`, we only checked `--dummy` and `--dry-run`.
+   - UGisBusy: unconfirmed
+   - stickerdaniel: unconfirmed
+   - sohanksome: unconfirmed
+   - heyvrann: unconfirmed
 
 ---
 
