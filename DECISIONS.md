@@ -32,7 +32,7 @@
 ## 2026-11-27 — CP2 code steward rotation 1 review status
 **What:**
 1. **C1**: approved and merged
-2. **D2**: TBD
+2. **D2**: approved and merged
 
 **Led by:** Daniel Sticker (stickerdaniel)
 
@@ -40,10 +40,29 @@
 **What:**
 1. **C2**: approved and merged
 2. **C3**: approved and merged
-3. **C4**: TBD
-4. **C7**: TBD
+3. **C4**: approved and merged
+4. **C7**: approved and merged
 
 **Led by:** UG (UGisBusy)
+
+## 2026-11-28 — CP2 code steward rotation 3 review status
+**What:**
+1. **[#22](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/22)** (record the CP2 scope and rotation): approved and merged
+2. **[#26](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/26)** (handle an empty commit message): merged after Daniel's approval
+3. **C6** ([#25](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/25)): first requested changes, because a `fail_if` example quotes one of the evaluated PRs, then approved and merged
+4. **D1** and **D2** ([#18](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/18)): approved and merged
+5. **D4** ([#31](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/31)): approved and merged
+6. **D3** ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)): my own PR, left for another steward to review and merge
+7. **C8** ([#30](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/30)): approved by Daniel and merged by heyvrann, not reviewed by me
+
+**Led by:** sohanksome
+
+## 2026-11-28 — CP2 code steward rotation 4 review status
+**What:**
+1. **C5**: approved and merged
+2. **D3**: TBD
+
+**Led by:** heyvrann
 
 ## 2026-11-27 — Keep the evaluation contexts on Google Drive (C6)
 **What:** The saved PR contexts in `bot/evaluation/contexts/` and the run results in `bot/evaluation/out/` stay out of git and are shared on Google Drive. `repeat.py` runs only the contexts that are present.\
@@ -62,16 +81,6 @@
 **Alternative rejected:** Reading the cost from the Usage and Cost API, which needs an admin key and reports per day, not per request; estimating from prompt characters, which misses output and thinking tokens.\
 **Led by:** heyvrann
 
-## 2026-11-28 — CP2 code steward rotation 3 review status
-**What:**
-1. **[#22](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/22)** (record the CP2 scope and rotation): approved and merged
-2. **[#26](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/26)** (handle an empty commit message): merged after Daniel's approval
-3. **C6** ([#25](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/25)): first requested changes, because a `fail_if` example quotes one of the evaluated PRs, then approved and merged
-4. **D2** ([#18](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/18)): already approved, but not merged because of a merge conflict for UG to resolve
-5. **D3** ([#28](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/28)): my own PR, left for heyvrann to review and merge
-6. **D1**, **C8**, **D4**: no PR was ready during the slot
-
-**Led by:** sohanksome
 ## 2026-11-28 — Dependency release notes don't state the project's problem (C5)
 **What:** `problem_stated` in `bot/criteria.json` now says that release notes or a changelog copied from a dependency don't count as saying what was wrong. A Renovate PR that only copies the dependency's release notes fails the point.\
 **Why:** The prompt suite's first round found the bot passing `problem_stated` on linkedin-mcp-server #1548, a Renovate bump, because the copied release notes described the action's old behavior. Those notes describe the dependency, not a problem in the project.\
