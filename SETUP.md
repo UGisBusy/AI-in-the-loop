@@ -59,7 +59,7 @@ To add or remove someone later, edit the variable. The workflow file stays as it
 
 With the GitHub CLI: `gh secret set ANTHROPIC_API_KEY --repo OWNER/REPO` (it asks for the value).
 
-Set a monthly spend limit in the Claude Console. A review sends the PR description, the diff, the full changed files and the repository guides, up to about 100k tokens, so one review costs roughly $0.10 to $1 depending on the PR's size. The size limits are at the top of `bot/github_context.py`.
+Set a monthly spend limit in the Claude Console. A review sends the PR description, the diff, the full changed files and the repository guides, up to 400k characters, which is about 160k tokens, so one review costs about $0.31 on average and up to about $0.65 ([measured](docs/interim_evaluation.md#cost-what-does-a-review-cost)). The size limits are at the top of `bot/github_context.py`.
 
 What a review actually cost is in the `usage` field of its `report.json` (attached to the workflow run): input and output tokens, cache tokens, and `usd` at list price. The prices live in `bot/cost.py`; update them there if they change. If the model that answered has no price there, `usd` is `null` and the tokens are still recorded.
 

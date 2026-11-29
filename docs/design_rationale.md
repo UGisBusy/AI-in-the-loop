@@ -21,7 +21,7 @@ The bot only checks a PR against a fixed quality bar and asks for what is missin
 
 A review runs only when someone in the `REVIEW_BOT_USERS` list comments `/review` on a PR ([DECISIONS.md, 2026-11-21](../DECISIONS.md)).
 
-- **Why:** each review costs about $0.10 to $1 in API usage (measured per review since C7), so automatic reviews on every push would get expensive and noisy. A maintainer also knows best when a PR is worth a review.
+- **Why:** each review costs about $0.31 in API usage on average, and up to about $0.65 for the largest PR the bot accepts ([measured](interim_evaluation.md#cost-what-does-a-review-cost)), so automatic reviews on every push would get expensive and noisy. A maintainer also knows best when a PR is worth a review.
 - **Rejected:** reviewing every push automatically, or letting anyone, including the PR author, trigger it.
 - **Trade-off:** contributors can't ask for a re-review themselves. The comment tells them to ask a maintainer.
 
