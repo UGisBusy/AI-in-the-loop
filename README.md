@@ -10,6 +10,57 @@
 
 This project is a bot that reviews incoming pull requests against a project's quality bar and keeps asking for changes until a PR meets it. Everything a script can check runs as a CI check. The bot uses an LLM for what a script can't judge, such as whether the description explains why a change is needed or whether the tests cover the changed behavior. The bot plays bad cop and pushes back whenever a quality criterion is missing. The maintainer plays good cop, discusses ideas, thanks contributors and merges their work. A dashboard that lists open PRs ready for human review may follow later and is not part of the evaluation.
 
+## CP3 progress
+
+**[CP3](https://csic30216-fall26.denniswang.net/project/cp3/) is due Thu 24 Dec at 23:59 Taipei.** We aim to upload on 23 Dec. We report on the version we show at the [final presentation](https://csic30216-fall26.denniswang.net/project/final-presentation/) on 21 Dec.
+
+**Kickoff: 13 Dec, 10:00 Taipei.** We’ll confirm the proposed assignments and dates at kickoff. The active steward reviews and merges, never the author. Replace ⬜ with ✓ and link the merged PR or other evidence when you finish a task.
+
+### Build and test the reviewer
+
+| Dec | Task | Owner | Reviewer | Needs | Status |
+| --- | --- | --- | --- | --- | --- |
+| 12 | **N0** Record five reviewer decisions | Daniel | heyvrann | | ✓ [#35](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/35) |
+| 13 | **N0** Record kickoff decisions, steward slots and task list | Daniel | heyvrann | | ⬜ |
+| 13 | **N1** Add the reviewer plan, package, schemas, fixtures and CI tests | Daniel | heyvrann | N0 | ⬜ |
+| 14 | **N3a** Run the scripted checks and validate reports | Daniel | heyvrann | N1 | ⬜ |
+| 14 | **N6** Run the agent in a sandbox with a broker and diagnostics | Daniel | heyvrann | N3a | ⬜ |
+| 14 | **N2** Render the score, fixes and failure notice in one comment | heyvrann | sohanksome | N1 | ⬜ |
+| 14 | **N4** Load criteria, split the checks and build the review request | UGisBusy | sohanksome | N1 | ⬜ |
+| 15 | **N5** Read the PR, snapshot the files and publish the review | Daniel | sohanksome | N6, N2, N4 | ⬜ |
+| 15 | **N3b** Add the replay and review commands | Daniel | UGisBusy | N5 | ⬜ |
+| 15 | **N8** Add the GitHub workflow template and install steps | Daniel | UGisBusy | N3b | ⬜ |
+| 15 | **N7** Replay saved PRs against human labels | sohanksome | UGisBusy | N3a, N3b | ⬜ |
+| 16, 10:00 | **R6** Merge the handoff README. A non-author tests a fresh clone on a second machine. | heyvrann | UGisBusy | N8 | ⬜ |
+| 19 | **N9** Fix issues from testing and recording | Task owner | Daniel or heyvrann | | ⬜ |
+
+**Prototype choice, 16 Dec at 12:00:** Use the new reviewer only if N0 through N8 are on `main` and R6 passes on a second machine. We also need a hosted run under gVisor: a teammate opens a PR from a fork in the test repo and we get a live bot comment from `/review`. Use the Python fallback only if we have a full live review comment from it before noon. Record the results in [DECISIONS.md](DECISIONS.md).
+
+### Gather evidence and write the report
+
+| Dec | Task | Owner | Reviewer | Status |
+| --- | --- | --- | --- | --- |
+| 15 | **E1** Merge the test procedure in `docs/outcome_sessions.md` before the first session | UGisBusy | sohanksome | ⬜ |
+| 17–19 | **E2** Compare edits with and without the bot, one external tester each | UGisBusy, sohanksome, Daniel | | ⬜ |
+| 18 | **R1** Explain the architecture, AI decisions and failure cases | Daniel | heyvrann | ⬜ |
+| 18 | **R2** Explain design changes after user tests | sohanksome | heyvrann | ⬜ |
+| 19, 18:00 | **E3** Record contributor responses on `linkedin-mcp-server` | Daniel | | ⬜ |
+| 20 | **R3** Report outcomes, prompt tests, replay results and limits | heyvrann | Daniel | ⬜ |
+| 20 | **R4** Credit code and writing. Each of us writes a paragraph on how we worked and what went well or poorly. Pick three changes together. | UGisBusy | Daniel | ⬜ |
+| 20–23 | **R8** Assemble one PDF. Link the demo commit and sources. Add the contributor graph on submission day. | Daniel | heyvrann | ⬜ |
+
+### Present and submit
+
+| Dec | Task | Owner | Reviewer | Status |
+| --- | --- | --- | --- | --- |
+| 16–17 | **R5** Finish the A2 portrait poster (24 pt body text or larger) by 22:00 on 16 Dec. Print at the department shop by 17 Dec for free. | sohanksome | Daniel | ⬜ |
+| 19 | **R7** Record five minutes including two people using the tool together | Pair to confirm | Other two | ⬜ |
+| 21 | **F1** Set up by 10:20 and present together. Each of us votes for three other teams before noon. | All | | ⬜ |
+| 23 | **P1** Evaluate the other three members individually on E3 | All | | ⬜ |
+| 23 | **Z1** Upload one `Group24_CP3.zip` with the report, video or link, and a text file with the repo URL | Daniel | | ⬜ |
+
+**Individual requirements:** Each of us needs one more merged PR with substantive code since CP2 and two steward turns in [DECISIONS.md](DECISIONS.md) in total. We each need one full PR revision cycle: changes requested, update, approval.
+
 ## CP2 progress
 
 All our CP2 tasks from [the CP2 plan](docs/cp2-plan.md), where the done criteria live. When your PR finishes a task, tick its row in that PR. Due Sun 29 Nov, 23:59 Taipei.
