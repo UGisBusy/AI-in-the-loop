@@ -92,3 +92,33 @@
 **Why:** Before, every `/review` added a comment, so a PR collected old reports and contributors had to find the newest one. Keeping the last review on a failure means one broken run doesn't hide the contributor's to-do list. Matching the author as well as the marker means the bot never edits a person's comment that quotes it.\
 **Alternative rejected:** Posting each failure as its own comment, which leaves one comment per failed run on the PR after the next success; deleting the old comment and posting a new one, which keeps the comment at the bottom but loses its place in the conversation and its edit history.\
 **Led by:** heyvrann
+
+## 2026-12-09 — The reviewer should use the repos agentic setup
+**What:** The new reviewer starts the maintainers coding agent, with the setup from the repo (instructions, settings, skills, hooks).\
+**Why:** Maintainers tune their agent for the repo. Our CP2 bot ignored all of that and only saw a fixed prompt.\
+**Alternative rejected:** A fixed prompt against one model API, like the CP2 bot.\
+**Led by:** Daniel
+
+## 2026-12-09 — The agent runs in its terminal UI through Herdr
+**What:** The agent runs in its normal terminal UI, and Herdr drives it.\
+**Why:** Some features only exist in the TUI, for example Claude Code’s Code Mode is missing in `claude -p`. Herdr works for any agent, so we don’t have to write an adapter per agent.\
+**Alternative rejected:** Headless modes like `claude -p`.\
+**Led by:** Daniel
+
+## 2026-12-09 — Models go through CLIProxyAPI
+**What:** Agent and model are separate. CLIProxyAPI sits in between and can use a subscription.\
+**Why:** One review cost about 0.31 USD with the API key, and our shared key had a 5 USD limit. We had to use our own money to buy expensive api credits. A subscription doesn’t bill per token.\
+**Alternative rejected:** One provider API key in a repo secret.\
+**Led by:** Daniel
+
+## 2026-12-11 — The agent runs in a gVisor sandbox without network
+**What:** The agent runs in a gVisor container with no network. A broker on the host has the credential and forwards model calls.\
+**Why:** This is the sandbox we decided on 26 Nov. The agent now reads the PR’s files, and the CP2 key was readable by everyone with write access.\
+**Alternative rejected:** Running the agent directly on the runner.\
+**Led by:** Daniel
+
+## 2026-12-11 — TypeScript with Effect on Bun, under `reviewer/`
+**What:** The reviewer is written in TypeScript with Effect, compiled with Bun, and lives under `reviewer/` in this repo.\
+**Why:** Builds stay fast and all of us can read the code. Effect cleans up the container and socket when something fails. Same repo, so everyone’s PRs count, the Python bot stays our fallback if the new reviewer implementation fails.\
+**Alternative rejected:** Rust, because a source build of the broker alone took 52 s on a hosted runner. A separate repo.\
+**Led by:** Daniel
