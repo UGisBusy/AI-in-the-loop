@@ -10,6 +10,67 @@
 
 This project is a bot that reviews incoming pull requests against a project's quality bar and keeps asking for changes until a PR meets it. Everything a script can check runs as a CI check. The bot uses an LLM for what a script can't judge, such as whether the description explains why a change is needed or whether the tests cover the changed behavior. The bot plays bad cop and pushes back whenever a quality criterion is missing. The maintainer plays good cop, discusses ideas, thanks contributors and merges their work. A dashboard that lists open PRs ready for human review may follow later and is not part of the evaluation.
 
+## CP3 progress
+
+**By Sun 13 Dec, 17:00 Taipei**, [comment on the draft](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/36) with the tasks you’ll keep, take on or swap. Include the IDs and any time constraints. As agreed on Google Meet, we’ll settle assignments after everyone replies.
+
+### Choose where to start
+
+- **After N1:** Work independently on the [comment](docs/reviewer_plan.md#n2), [script checks](docs/reviewer_plan.md#n3a) or [review request](docs/reviewer_plan.md#n4).
+- **Runtime and GitHub:** Take the [Herdr driver or broker](docs/reviewer_plan.md#n6), then the [snapshot or publisher](docs/reviewer_plan.md#n5).
+- **After integration:** Compare [saved reviews](docs/reviewer_plan.md#n7) offline or prepare the [workflow and handoff](docs/reviewer_plan.md#n8).
+
+For code, start only when **Needs** has merged into `main`. For other tasks, collect the listed inputs before signing off. **Check** names the person who checks the work, not permission to merge. Only the [active steward](docs/cp3_evidence.md#steward-rotation) approves and merges, never the author. Dates are December targets in Taipei. Replace ⬜ with a link to the evidence when done.
+
+[Implementation plan](docs/reviewer_plan.md) | [Actions and token refresh](docs/reviewer_experiments.md) | [Individual requirements](docs/cp3_evidence.md#individual-evidence) | [All 100 CP3 points](docs/cp3_evidence.md#grading-checklist)
+
+### Build and test the reviewer
+
+| By | Task | Owner | Check | Needs | Proof |
+| --- | --- | --- | --- | --- | --- |
+| 12 | **N0** Record five reviewer decisions | Daniel | heyvrann | Design choices | ✓ [#35](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/35) |
+| 13 | **N0** Confirm owners, steward slots and video pair. Record the decisions and agree on the plan. | Daniel | heyvrann | 17:00 replies | ⬜ |
+| 13 | **[N1](docs/reviewer_plan.md#n1)** Merge package, schemas, fixtures and offline CI | Daniel | heyvrann | N0 | ⬜ |
+| 14 am | **[N3a](docs/reviewer_plan.md#n3a)** Check three sections and validate reports | Daniel | heyvrann | N1 | ⬜ |
+| 14 noon | **[N6](docs/reviewer_plan.md#n6)** Run [CLIProxyAPI](docs/reviewer_plan.md#cliproxyapi-and-personal-subscriptions), broker, gVisor and Herdr in one Actions job | Daniel | heyvrann | N3a | ⬜ |
+| 14 | **[N2](docs/reviewer_plan.md#n2)** Render the score, fixes and failure notice in one comment | heyvrann | sohanksome | N1 | ⬜ |
+| 14 | **[N4](docs/reviewer_plan.md#n4)** Load criteria, split checks and build the request | UGisBusy | sohanksome | N1 | ⬜ |
+| 15 noon | **[N5](docs/reviewer_plan.md#n5)** Read the PR, snapshot files and publish a current review | Daniel | sohanksome | N6, N2, N4 | ⬜ |
+| 15 | **[N3b](docs/reviewer_plan.md#n3b)** Connect review and offline replay commands | Daniel | UGisBusy | N5 | ⬜ |
+| 15 | **[N8](docs/reviewer_plan.md#n8)** Ship the workflow template. Verify subscription sign-in through CLIProxyAPI in the spike only. | Daniel | UGisBusy | N3b | ⬜ |
+| 15 | **[N7](docs/reviewer_plan.md#n7)** Compare two offline replays with 24 human labels | sohanksome | UGisBusy | N3a, N3b | ⬜ |
+| 16, 10:00 | **[R6](docs/reviewer_plan.md#r6)** Merge the guide. UGisBusy tests a fresh clone on a second machine. | heyvrann | UGisBusy | N8 | ⬜ |
+| 19 | **[N9](docs/reviewer_plan.md#n9)** Reproduce and fix each defect, then retest | Module owner | Daniel or heyvrann | Test or recording finding | ⬜ |
+
+**[Prototype choice](docs/cp3_evidence.md#prototype-choice), 16 Dec at 12:00.** Daniel records the team’s decision in [DECISIONS.md](DECISIONS.md). For the new reviewer we need N0 through N8 on `main`, R6 on a second machine and a live `/review` comment under hosted gVisor on a teammate’s fork PR. The Python fallback also needs its own live review comment before noon. No paid API key is available for either path.
+
+### Gather evidence and write the report
+
+| By | Task | Owner | Check | Needs | Proof |
+| --- | --- | --- | --- | --- | --- |
+| 15 noon | **E1** Merge the [test procedure](docs/cp3_evidence.md#user-tests) in `docs/outcome_sessions.md` | UGisBusy | sohanksome | N0 | ⬜ |
+| 17–19 | **E2** Run one live session each. Keep paired edits and anonymized notes. | UGisBusy, sohanksome, Daniel | heyvrann | E1, prototype choice | ⬜ |
+| 18 | **R1** Explain the chosen architecture, AI boundaries and failure behavior | Daniel | heyvrann | Choice, run logs | ⬜ |
+| 18 | **R2** Draft from the [two written CP2 tests](docs/design_rationale.md#user-tests-outside-the-team). Explain design changes. Add E2 findings by 20 Dec. | sohanksome | heyvrann | CP2, choice, then E2 | ⬜ |
+| 19, 18:00 | **E3** Count real contributor responses on `linkedin-mcp-server` and record gaps | Daniel | heyvrann | Authorized live evidence | ⬜ |
+| 20 | **R3** Compare outcomes, final prompt tests and replay results. Report limits. | heyvrann | Daniel | E2, E3, N7, tested build | ⬜ |
+| 20 | **R4** Credit code and writing. Collect four accounts and agree on three changes. | UGisBusy | Daniel | PRs, team notes, retrospective | ⬜ |
+| 20–23 | **R8** Assemble one PDF. Add demo SHA, sources and submission-day contributor graph. | Daniel | heyvrann | R1–R4, then F1 | ⬜ |
+
+### Present and submit
+
+| By | Task | Owner | Check | Needs | Proof |
+| --- | --- | --- | --- | --- | --- |
+| 16–17 | **R5** Finish the [A2 poster](docs/cp3_evidence.md#poster-and-presentation) by 22:00 on 16 Dec. Print free at the department shop by 17 Dec. | sohanksome | Daniel | Choice, verified results | ⬜ |
+| 19 | **R7** Record a [five-minute video](docs/cp3_evidence.md#demo-video) with two simultaneous users | Daniel, heyvrann | UGisBusy, sohanksome | Working build, early results, retrospective | ⬜ |
+| 21 | **F1** Set up by 10:20. Present together. Each votes for three other groups before noon. | All four | Daniel | R5 print, tested demo SHA | ⬜ |
+| 23 | **P1** Evaluate the other three teammates privately on E3 | Each member | Self | PR and review links | ⬜ |
+| 23 evening | **Z1** Verify and upload [one team ZIP](docs/cp3_evidence.md#submission) to E3 | Daniel | heyvrann | R7, R8, final audit | ⬜ |
+
+**[CP3](https://csic30216-fall26.denniswang.net/project/cp3/) and individual peer evaluations are due Thu 24 Dec, 23:59 Taipei.** Report on the version shown at the [final presentation](https://csic30216-fall26.denniswang.net/project/final-presentation/) on 21 Dec. The video pair and other assignments above are proposals until confirmed.
+
+**Each member:** one more merged PR with substantive code since CP2, one full PR revision cycle (changes requested, update, approval) and two steward turns in [DECISIONS.md](DECISIONS.md) in total.
+
 ## CP2 progress
 
 All our CP2 tasks from [the CP2 plan](docs/cp2-plan.md), where the done criteria live. When your PR finishes a task, tick its row in that PR. Due Sun 29 Nov, 23:59 Taipei.

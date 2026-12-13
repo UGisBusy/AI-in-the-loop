@@ -122,3 +122,10 @@
 **Why:** Builds stay fast and all of us can read the code. Effect cleans up the container and socket when something fails. Same repo, so everyone’s PRs count, the Python bot stays our fallback if the new reviewer implementation fails.\
 **Alternative rejected:** Rust, because a source build of the broker alone took 52 s on a hosted runner. A separate repo.\
 **Led by:** Daniel
+
+## 2026-12-13: Which review steps need an agent?
+
+**What:** We kept the three checks we can answer from the description in code. For questions like “Does the summary match the change?”, we chose a coding agent that can follow a reference from the diff to a file it needs. Daniel presented this split at the Google Meet after trying it in a prototype.\
+**Why:** [Week 13](https://csic30216-fall26.denniswang.net/calendar/) asked when an agent is the right tool. In CP2 we chose the context before we knew what the reviewer would need. In [ten reviews](docs/interim_evaluation.md#cost-what-does-a-review-cost), input accounted for 93% of the cost. We want to check a claim against the relevant code without sending every changed file up front. We still need to measure total usage across all turns.\
+**Alternative rejected:** Lowering the Python script’s context cap alone. A smaller prompt can still include a large unrelated file and miss an unchanged caller. We keep the Python bot available while we test the new reviewer.\
+**Led by:** Daniel
