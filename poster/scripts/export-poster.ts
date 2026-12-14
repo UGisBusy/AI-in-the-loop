@@ -3,6 +3,13 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { chromium } from "playwright"
+import { assertAlignment, proveAlignment, type Alignment } from "./lib/check-alignment"
+
+const contracts: Alignment[] = [
+  { name: "Review flow cards", scope: ".poster-sheet .flow", members: ":scope > div", equal: ["top", "bottom", "width"], count: 3, gap: "x" },
+  { name: "Review flow headings", scope: ".poster-sheet .flow", members: ":scope > div > strong", equal: ["top", "bottom"], count: 3 },
+  { name: "Review finding columns", scope: ".poster-sheet .review-card", members: ".finding-copy", equal: ["left", "width"], count: 3 },
+]
 
 const output = resolve(process.argv[2] ?? "out/poster")
 const port = Number(process.env.WEBDOCS_PORT ?? 3197)
@@ -73,6 +80,8 @@ try {
   }
 
   await checkPage(210,297)
+  await assertAlignment(page, contracts)
+  await proveAlignment(page, contracts, ".flow > div:last-child > strong { transform: translateY(9px) }", "Review flow headings")
   // AI-authored: negative controls exercise the print gate, independent of ESLint.
   const footer = page.locator(".poster-footer")
   for (const codePoint of [0x00b7, 0x2014]) {
@@ -112,6 +121,7 @@ try {
   await page.setViewportSize({width:1588,height:2246})
   await page.addStyleTag({ content: "@page { size: 420mm 594mm; margin: 0 } .poster-export { width: 420mm; min-height: 594mm } .poster-sheet { zoom: 2 }" })
   await checkPage(420,594)
+  await assertAlignment(page, contracts)
   await page.pdf({ path: join(output,"Group24_poster.pdf"), preferCSSPageSize:true, printBackground:true, margin:{top:0,bottom:0,left:0,right:0} })
   assert.deepEqual(errors, [])
   // AI-authored test: preview must be usable without horizontal scrolling at phone width.
