@@ -1,0 +1,81 @@
+/** Export both physical sizes from one React composition. No external assets. */
+import assert from "node:assert/strict"
+import { mkdir } from "node:fs/promises"
+import { join, resolve } from "node:path"
+import { chromium } from "playwright"
+
+const output = resolve(process.argv[2] ?? "out/poster")
+const port = Number(process.env.WEBDOCS_PORT ?? 3197)
+const base = `http://localhost:${port}`
+await mkdir(output, { recursive: true })
+const browser = await chromium.launch({ executablePath: process.env.WEBDOCS_CHROMIUM_EXECUTABLE })
+
+try {
+  const page = await browser.newPage({ viewport: { width: 795, height: 1123 } })
+  const errors: string[] = []
+  page.on("pageerror", e => errors.push(e.message))
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url())
+    return url.origin === base || url.protocol === "data:" ? route.continue() : route.abort()
+  })
+  const response = await page.goto(base + "/poster/export", { waitUntil: "networkidle" })
+  assert(response?.ok(), "Poster export route unavailable")
+  await page.evaluate(() => document.fonts.ready)
+  await page.emulateMedia({ media: "print" })
+
+  // AI-authored test: a single page with no clipped sections, text or horizontal overflow.
+  async function checkPage(mmWidth: number, mmHeight: number) {
+    const result = await page.locator(".poster-sheet").evaluate(el => {
+      const b = el.getBoundingClientRect()
+      const errors: string[] = []
+      const children = [...el.children]
+      for (const child of children) {
+        const r = child.getBoundingClientRect()
+        if (r.left < b.left - 1 || r.top < b.top - 1 || r.right > b.right + 1 || r.bottom > b.bottom + 1)
+          errors.push(child.className + " exceeds page")
+        if (child.scrollHeight > child.clientHeight + 2 || child.scrollWidth > child.clientWidth + 2)
+          errors.push(child.className + " overflows")
+      }
+      for (let i = 1; i < children.length; i++) {
+        if (children[i].getBoundingClientRect().top < children[i-1].getBoundingClientRect().bottom - 1)
+          errors.push(children[i].className + " overlaps previous section")
+      }
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const parent = n.parentElement
+        if (!n.textContent?.trim() || !parent || parent.closest("svg,style,script,[hidden]")) continue
+        const fontSize = Number.parseFloat(getComputedStyle(parent).fontSize)
+        if (fontSize < 32/3 - .01) errors.push("text smaller than 8pt on A4: " + n.textContent.trim().slice(0,60))
+        const range = document.createRange()
+        range.selectNodeContents(n)
+        for (const r of range.getClientRects()) {
+          if (r.width && r.height && (r.left < b.left - 1 || r.top < b.top - 1 || r.right > b.right + 1 || r.bottom > b.bottom + 1))
+            errors.push("text outside page: " + n.textContent.trim().slice(0,60))
+        }
+      }
+      const font = (selector: string) => Math.min(...[...el.querySelectorAll(selector)].map(node => Number.parseFloat(getComputedStyle(node).fontSize)))
+      return { width: b.width, height: b.height, errors, title:font("h1"), heading:font("h2"), body:font(".hero p,.problem-copy p,.flow p,.human-note,.finding p,.evidence-grid p"), caption:font(".caption,.review-legend span,.poster-footer span,.poster-footer a"), words:el.textContent?.trim().split(/\s+/).length }
+    })
+    assert(Math.abs(result.width - mmWidth*96/25.4)<1 && Math.abs(result.height-mmHeight*96/25.4)<1, JSON.stringify(result))
+    assert.deepEqual(result.errors, [], JSON.stringify(result))
+    // AI-authored test: A4 authoring fonts meet the course minimums, doubled for A2.
+    assert(result.title>=48 && result.heading>=24 && result.body>=16 && result.caption>=12, JSON.stringify(result))
+    console.log(`Poster ${mmWidth} × ${mmHeight} mm: page, text bounds and font samples passed; ${result.words} words.`)
+  }
+
+  await checkPage(210,297)
+  await page.pdf({ path: join(output,"Group24_poster_A4.pdf"), preferCSSPageSize:true, printBackground:true, margin:{top:0,bottom:0,left:0,right:0} })
+  // Use physical zoom rather than PDF fit-to-page: A2 doubles all type sizes.
+  await page.setViewportSize({width:1588,height:2246})
+  await page.addStyleTag({ content: "@page { size: 420mm 594mm; margin: 0 } .poster-export { width: 420mm; min-height: 594mm } .poster-sheet { zoom: 2 }" })
+  await checkPage(420,594)
+  await page.pdf({ path: join(output,"Group24_poster.pdf"), preferCSSPageSize:true, printBackground:true, margin:{top:0,bottom:0,left:0,right:0} })
+  assert.deepEqual(errors, [])
+  // AI-authored test: preview must be usable without horizontal scrolling at phone width.
+  await page.emulateMedia({media:"screen"})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(base, {waitUntil:"networkidle"})
+  await page.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth)
+  assert.deepEqual(errors, [])
+  console.log("Mobile preview fits viewport.")
+} finally { await browser.close() }

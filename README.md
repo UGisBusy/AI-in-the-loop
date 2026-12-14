@@ -10,6 +10,13 @@
 
 This project is a bot that reviews incoming pull requests against a project's quality bar and keeps asking for changes until a PR meets it. Everything a script can check runs as a CI check. The bot uses an LLM for what a script can't judge, such as whether the description explains why a change is needed or whether the tests cover the changed behavior. The bot plays bad cop and pushes back whenever a quality criterion is missing. The maintainer plays good cop, discusses ideas, thanks contributors and merges their work. A dashboard that lists open PRs ready for human review may follow later and is not part of the evaluation.
 
+## Poster draft
+
+[Edit and export the poster](poster/) | [A4 proof](https://github.com/sohanksome/PR-message-quality-assurance-bot/blob/poster-export/Group24_poster_A4.pdf) | [A2 print PDF](https://github.com/sohanksome/PR-message-quality-assurance-bot/blob/poster-export/Group24_poster.pdf) | [Export runs](https://github.com/sohanksome/PR-message-quality-assurance-bot/actions/workflows/poster.yml)
+
+The permanent PDF links are populated by the first successful main export.
+PRs include preview artifacts. Branding follows the open [proposal (#37)](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/37) and remains subject to team review.
+
 ## CP3 progress
 
 **By Sun 13 Dec, 17:00 Taipei**, [comment on the draft](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/36) with the tasks you’ll keep, take on or swap. Include the IDs and any time constraints. As agreed on Google Meet, we’ll settle assignments after everyone replies.
