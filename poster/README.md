@@ -38,6 +38,8 @@ multi-slide grid enforcement. Review the printed proof visually as well.
 
 ## Design intent and copy guard
 
+Typography uses Bricolage Grotesque, with locally bundled static weights for both screen and print. Its expressive letterforms give the technical project a more approachable identity.
+
 The poster should communicate the collaboration problem, the review loop
 and one verified result within 30 seconds. Gold identifies Comb and required
 feedback; charcoal carries readable text. The bee and honeycomb are one
