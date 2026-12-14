@@ -36,6 +36,7 @@ if curl -s --max-time 2 "$url" >/dev/null 2>&1; then
 fi
 
 bun run lint
+bun run test
 bun run typecheck
 bun run build
 
@@ -75,6 +76,10 @@ check_pdf() {
 }
 check_pdf "$stage/Group24_poster_A4.pdf" 595.28 841.89
 check_pdf "$stage/Group24_poster.pdf" 1190.55 1683.78
+# AI-authored: inspect the actual exported text as well as the browser DOM.
+for pdf in "$stage/Group24_poster_A4.pdf" "$stage/Group24_poster.pdf"; do
+  pdftotext "$pdf" - | bun -e 'const text = await Bun.stdin.text(); if (/[\u00B7\u2014]/u.test(text)) { console.error("Forbidden punctuation in exported PDF"); process.exit(1) }'
+done
 pdftoppm -r 300 -png -singlefile "$stage/Group24_poster_A4.pdf" "$stage/Group24_poster_A4"
 test -s "$stage/Group24_poster_A4.png"
 source="$(git rev-parse HEAD)"

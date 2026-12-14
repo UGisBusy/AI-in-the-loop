@@ -32,9 +32,26 @@ The [course requirements](https://csic30216-fall26.denniswang.net/project/final-
 specify A2 portrait for printing, with a full-page A4 proof for readability.
 Keep body text at least 16 CSS px, section headings 24 px, the title 48 px
 and captions 12 px on the A4 canvas. Nothing should be below 10.67 px.
-The export checks page dimensions, clipping, sampled font sizes and
-mobile preview. These are single-page safeguards, not the ML deck's
+The export checks page dimensions, clipping, sampled font sizes,
+print-safe copy and mobile preview. These are single-page safeguards, not the ML deck's
 multi-slide grid enforcement. Review the printed proof visually as well.
+
+## Design intent and copy guard
+
+The poster should communicate the collaboration problem, the review loop
+and one verified result within 30 seconds. Gold identifies Comb and required
+feedback; charcoal carries readable text. The bee and honeycomb are one
+vector brand illustration. Filled and outlined cells distinguish required
+and optional findings. Printed navigation links and secondary metrics that
+compete with the main message are omitted; source links stay in these docs.
+
+The SaaS Starter [punctuation rule](https://github.com/stickerdaniel/saas-starter/blob/f6f4c2af95a8c6c799104ff63f39d1b690a32ac1/eslint/rules/no-middle-dot-or-em-dash.js)
+is adapted to React JSX in `eslint/rules/no-middle-dot-or-em-dash.mjs`.
+It rejects middle dots and em dashes in shipped text, including decoded
+JSX entities and string escapes. Run `bun run lint` and `bun run test`.
+The export additionally checks rendered text, CSS-generated content and
+PDF-extracted text, and rejects links or controls on the printed page.
+CI runs these checks before exporting or publishing artifacts.
 
 ## Export locally
 
@@ -67,9 +84,9 @@ links become available after the first successful main publication.
 ## Before printing
 
 The draft uses the 29/53 baseline from the [README](../README.md#part-3-evaluation-plan-draft)
-and the 88/90 and 35/36 offline CP2 findings from
-[the interim report](../docs/interim_evaluation.md). The illustrated review
-is adapted from issue #37, not a real output screenshot. No live outcome
+and the 88/90 offline CP2 finding from
+[the interim report](../docs/interim_evaluation.md). The 35/36 consistency result remains available in the report for discussion.
+The illustrated review is adapted from issue #37, not a real output screenshot. No live outcome
 or CP3 prototype results are claimed. Verify the brand, replace team handles
 with the agreed display names, confirm the demonstrated version and update
 the evidence with team-verified results available by printing time.

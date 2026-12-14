@@ -28,6 +28,15 @@ try {
     const result = await page.locator(".poster-sheet").evaluate(el => {
       const b = el.getBoundingClientRect()
       const errors: string[] = []
+      // AI-authored: catch composed strings and generated CSS text that source lint cannot see.
+      const forbidden = /[\u00B7\u2014]/u
+      if (forbidden.test(el.textContent ?? "")) errors.push("Forbidden punctuation in printed text")
+      for (const node of [el, ...el.querySelectorAll("*")]) {
+        for (const pseudo of ["::before", "::after"]) {
+          if (forbidden.test(getComputedStyle(node, pseudo).content)) errors.push("Forbidden punctuation in CSS generated content")
+        }
+      }
+      if (el.querySelector("a,button,input,select,textarea")) errors.push("Interactive controls do not belong on the printed poster")
       const children = [...el.children]
       for (const child of children) {
         const r = child.getBoundingClientRect()
@@ -54,7 +63,7 @@ try {
         }
       }
       const font = (selector: string) => Math.min(...[...el.querySelectorAll(selector)].map(node => Number.parseFloat(getComputedStyle(node).fontSize)))
-      return { width: b.width, height: b.height, errors, title:font("h1"), heading:font("h2"), body:font(".hero p,.problem-copy p,.flow p,.human-note,.finding p,.evidence-grid p"), caption:font(".caption,.review-legend span,.poster-footer span,.poster-footer a"), words:el.textContent?.trim().split(/\s+/).length }
+      return { width: b.width, height: b.height, errors, title:font("h1"), heading:font("h2"), body:font(".hero p,.problem-copy p,.problem-stat p,.flow p,.human-note,.finding p,.evidence-row p"), caption:font(".caption,.poster-footer span"), words:el.textContent?.trim().split(/\s+/).length }
     })
     assert(Math.abs(result.width - mmWidth*96/25.4)<1 && Math.abs(result.height-mmHeight*96/25.4)<1, JSON.stringify(result))
     assert.deepEqual(result.errors, [], JSON.stringify(result))
@@ -64,6 +73,40 @@ try {
   }
 
   await checkPage(210,297)
+  // AI-authored: negative controls exercise the print gate, independent of ESLint.
+  const footer = page.locator(".poster-footer")
+  for (const codePoint of [0x00b7, 0x2014]) {
+    await footer.evaluate((el, code) => {
+      const marker = document.createElement("span")
+      marker.dataset.guardTest = "true"
+      marker.textContent = String.fromCodePoint(code)
+      el.append(marker)
+    }, codePoint)
+    try {
+      await assert.rejects(() => checkPage(210,297), /Forbidden punctuation in printed text/)
+    } finally {
+      await footer.locator("[data-guard-test]").evaluate(el => el.remove())
+    }
+  }
+  const generated = await page.addStyleTag({ content: '.poster-footer::after { content: "' + String.fromCodePoint(0x00b7) + '" }' })
+  try {
+    await assert.rejects(() => checkPage(210,297), /Forbidden punctuation in CSS generated content/)
+  } finally {
+    await generated.evaluate(el => el.parentNode?.removeChild(el))
+  }
+  await footer.evaluate(el => {
+    const link = document.createElement("a")
+    link.href = "#example"
+    link.textContent = "Example"
+    el.append(link)
+  })
+  try {
+    await assert.rejects(() => checkPage(210,297), /Interactive controls do not belong on the printed poster/)
+  } finally {
+    await footer.locator("a").evaluate(el => el.remove())
+  }
+  await checkPage(210,297)
+  console.log("Print guard rejects four deliberate punctuation/control regressions.")
   await page.pdf({ path: join(output,"Group24_poster_A4.pdf"), preferCSSPageSize:true, printBackground:true, margin:{top:0,bottom:0,left:0,right:0} })
   // Use physical zoom rather than PDF fit-to-page: A2 doubles all type sizes.
   await page.setViewportSize({width:1588,height:2246})
