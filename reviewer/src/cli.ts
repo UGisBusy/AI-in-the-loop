@@ -1,44 +1,116 @@
 import { Config, Effect, Redacted } from "effect"
 import { Command, Flag } from "effect/cli"
 import { BunRuntime, BunServices } from "@effect/platform-bun"
+import { handlers } from "./checks.ts"
+import { parseConfig } from "./config.ts"
 import type { LoadCriteria } from "./criteria.ts"
 import { layerGitHub } from "./forge/github.ts"
-import { RunIdentity } from "./outcome.ts"
+import { makeJudge } from "./judge.ts"
+import { encodeResult, RunIdentity } from "./outcome.ts"
+import { loadProfile } from "./profile.ts"
 import { publish as publishResult, type Publisher } from "./publish.ts"
 import { serveRelay } from "./relay.ts"
-import { decodeStrict } from "./schema.ts"
+import { loadContext, replay as replayContext, type Preparation } from "./replay.ts"
+import { review as reviewPullRequest, type ReviewInput } from "./review.ts"
 import { doctor as checkRuntime } from "./sandbox.ts"
+import { decodeStrict } from "./schema.ts"
 
-export class NotBuilt extends Error {
-  constructor(readonly command: string) {
-    super(`prq ${command} is not built yet`)
-  }
+export type Dependencies = Publisher & Preparation & {
+  readonly loadCriteria: LoadCriteria
+  readonly encodeRequest: ReviewInput["encodeRequest"]
 }
 
-const notBuilt = (command: string) => () => Effect.fail(new NotBuilt(command))
+const runFlags = {
+  repo: Flag.String("repo"),
+  pr: Flag.Int("pr"),
+  triggerComment: Flag.String("trigger-comment"),
+  trustedSha: Flag.String("trusted-sha"),
+  runId: Flag.String("run-id"),
+  runAttempt: Flag.Int("run-attempt"),
+}
 
-const review = Command.make(
+type RunFlags = { readonly repo: string; readonly pr: number; readonly triggerComment: string; readonly trustedSha: string; readonly runId: string; readonly runAttempt: number }
+
+const runIdentity = (flags: RunFlags) =>
+  decodeStrict(RunIdentity, "run identity")({
+    repository: flags.repo,
+    pr: flags.pr,
+    trigger_comment_id: flags.triggerComment,
+    trusted_sha: flags.trustedSha,
+    run_id: flags.runId,
+    run_attempt: flags.runAttempt,
+  })
+
+const repository = (repo: string) => {
+  const [owner = "", name = ""] = repo.split("/")
+  return { owner, name }
+}
+
+const github = Effect.gen(function* () {
+  const token = yield* Config.Redacted("GITHUB_TOKEN")
+  const apiBase = yield* Config.String("GITHUB_API_URL").pipe(Config.withDefault("https://api.github.com"))
+  return layerGitHub({ token: Redacted.value(token), apiBase })
+})
+
+const text = (path: string) => Effect.promise(() => Bun.file(path).text())
+
+const review = (dependencies?: Dependencies) => Command.make(
   "review",
   {
-    repo: Flag.String("repo"),
-    pr: Flag.Int("pr"),
-    triggerComment: Flag.String("trigger-comment"),
+    ...runFlags,
     out: Flag.String("out"),
+    repoDir: Flag.String("repo-dir").pipe(Flag.withDefault(".")),
+    workDir: Flag.String("work-dir"),
+    config: Flag.String("config"),
+    criteria: Flag.String("criteria"),
+    profile: Flag.String("profile"),
+    image: Flag.String("image"),
+    herdr: Flag.String("herdr"),
+    prq: Flag.String("prq").pipe(Flag.withDefault(process.execPath)),
+    cliproxyArchive: Flag.String("cliproxy-archive"),
   },
-  notBuilt("review"),
+  (flags) =>
+    Effect.gen(function* () {
+      if (!dependencies) return yield* Effect.fail(new Error("review requires N4"))
+      const run = yield* runIdentity(flags)
+      const config = yield* parseConfig(yield* text(flags.config))
+      const criteria = yield* dependencies.loadCriteria(yield* text(flags.criteria))
+      const profile = yield* loadProfile(yield* text(flags.profile))
+      if (profile.kind !== config.agent) return yield* Effect.fail(new Error("configured agent does not match the pinned profile"))
+      const judge = makeJudge({
+        profile,
+        inference: {
+          executable: { _tag: "release", archive: flags.cliproxyArchive },
+          access: { _tag: "subscription" },
+          model: config.model,
+          budget: config.budget,
+        },
+        image: flags.image,
+        herdr: flags.herdr,
+        prq: flags.prq,
+        timing: { pollMs: 500, serverReadyMs: 30_000, reviewMs: config.budget.deadline_seconds * 1000 },
+      })
+      const result = yield* reviewPullRequest({
+        repo: repository(flags.repo),
+        run,
+        repoDir: flags.repoDir,
+        workDir: flags.workDir,
+        criteria,
+        model: config.model,
+        bounds: { maxFiles: 20_000, maxBytes: 200_000_000, diffBytes: 2_000_000 },
+        prepareWith: dependencies,
+        encodeRequest: dependencies.encodeRequest,
+        judge,
+      }).pipe(Effect.provide(yield* github))
+      yield* Effect.promise(() => Bun.write(flags.out, encodeResult(result)))
+      yield* Effect.sync(() => console.log(result.outcome._tag === "reviewed" ? "reviewed" : `infrastructure: ${result.outcome.reason}`))
+    }).pipe(Effect.scoped),
 )
-
-export type Dependencies = Publisher & { readonly loadCriteria: LoadCriteria }
 
 const publish = (dependencies?: Dependencies) => Command.make(
   "publish",
   {
-    repo: Flag.String("repo"),
-    pr: Flag.Int("pr"),
-    triggerComment: Flag.String("trigger-comment"),
-    trustedSha: Flag.String("trusted-sha"),
-    runId: Flag.String("run-id"),
-    runAttempt: Flag.Int("run-attempt"),
+    ...runFlags,
     result: Flag.String("result"),
     criteria: Flag.String("criteria"),
     runUrl: Flag.String("run-url"),
@@ -47,30 +119,29 @@ const publish = (dependencies?: Dependencies) => Command.make(
   (flags) =>
     Effect.gen(function* () {
       if (!dependencies) return yield* Effect.fail(new Error("publish requires N2 and N4"))
-      const token = yield* Config.Redacted("GITHUB_TOKEN")
-      const apiBase = yield* Config.String("GITHUB_API_URL").pipe(Config.withDefault("https://api.github.com"))
-      const [owner = "", name = ""] = flags.repo.split("/")
-      const run = yield* decodeStrict(RunIdentity, "run identity")({
-        repository: flags.repo,
-        pr: flags.pr,
-        trigger_comment_id: flags.triggerComment,
-        trusted_sha: flags.trustedSha,
-        run_id: flags.runId,
-        run_attempt: flags.runAttempt,
-      })
+      const run = yield* runIdentity(flags)
       const criteria = yield* Effect.tryPromise(() => Bun.file(flags.criteria).text()).pipe(Effect.flatMap(dependencies.loadCriteria), Effect.option)
       const result = yield* Effect.promise(() => Bun.file(flags.result).text().catch(() => undefined))
-      const published = yield* publishResult({ repo: { owner, name }, run, result, criteria, runUrl: flags.runUrl, botLogin: flags.botLogin }, dependencies).pipe(
-        Effect.provide(layerGitHub({ token: Redacted.value(token), apiBase })),
+      const published = yield* publishResult({ repo: repository(flags.repo), run, result, criteria, runUrl: flags.runUrl, botLogin: flags.botLogin }, dependencies).pipe(
+        Effect.provide(yield* github),
       )
       yield* Effect.sync(() => console.log(JSON.stringify(published)))
     }),
 )
 
-const replay = Command.make(
+const replay = (dependencies?: Dependencies) => Command.make(
   "replay",
-  { context: Flag.String("context"), judgeOutput: Flag.String("judge-output"), out: Flag.String("out") },
-  notBuilt("replay"),
+  { context: Flag.String("context"), judgeOutput: Flag.String("judge-output"), criteria: Flag.String("criteria"), out: Flag.String("out") },
+  (flags) =>
+    Effect.gen(function* () {
+      if (!dependencies) return yield* Effect.fail(new Error("replay requires N4"))
+      const criteria = yield* dependencies.loadCriteria(yield* text(flags.criteria))
+      const context = yield* loadContext(yield* text(flags.context))
+      const judgeOutput = yield* text(flags.judgeOutput)
+      const result = yield* replayContext(criteria, handlers, context, judgeOutput, dependencies)
+      yield* Effect.promise(() => Bun.write(flags.out, encodeResult(result)))
+      yield* Effect.sync(() => console.log(result.outcome._tag === "reviewed" ? "reviewed" : `infrastructure: ${result.outcome.reason}`))
+    }),
 )
 
 const doctor = Command.make(
@@ -90,7 +161,9 @@ const relay = Command.make("relay", { socket: Flag.String("socket"), port: Flag.
   ),
 )
 
-export const prq = (dependencies?: Dependencies) => Command.make("prq").pipe(Command.withSubcommands([review, publish(dependencies), replay, doctor, relay]))
+export const prq = (dependencies?: Dependencies) => Command.make("prq").pipe(
+  Command.withSubcommands([review(dependencies), publish(dependencies), replay(dependencies), doctor, relay]),
+)
 
 export const main = (dependencies?: Dependencies) =>
   BunRuntime.runMain(Command.run(prq(dependencies), { version: "0.0.0" }).pipe(Effect.provide(BunServices.layer)))

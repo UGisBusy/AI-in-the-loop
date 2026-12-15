@@ -1,4 +1,10 @@
 import { afterAll, expect, test } from "bun:test"
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { Effect } from "effect"
+import { Result } from "../src/outcome.ts"
+import { decodeStrict } from "../src/schema.ts"
 
 const run = (...args: string[]) =>
   Bun.spawnSync(["bun", "src/cli.ts", ...args], { cwd: `${import.meta.dir}/..` })
@@ -9,11 +15,6 @@ test("help lists every command", () => {
   for (const command of ["review", "publish", "replay", "doctor", "relay"]) {
     expect(out).toContain(command)
   }
-})
-
-// AI-written.
-test("an unbuilt command exits non-zero", () => {
-  expect(run("replay", "--context", "c.json", "--judge-output", "j.json", "--out", "r.json").exitCode).not.toBe(0)
 })
 
 const writes: Array<{ method: string; path: string; body: string }> = []
@@ -75,4 +76,33 @@ test("publish for a reader writes nothing", async () => {
   const out = await publish("/nonexistent/result.json")
   expect(JSON.parse(out)).toEqual({ action: "skipped", reason: "unauthorized" })
   expect(writes).toEqual([])
+})
+
+// AI-written.
+test("review writes an unauthorized result without a checkout or a model", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "prq-cli-"))
+  try {
+    permission = "read"
+    const config = join(dir, "config.toml")
+    const out = join(dir, "result.json")
+    await Bun.write(config, [
+      'agent = "claude"', 'model = "fixture"', '[upstream]', 'url = "http://127.0.0.1:1"',
+      '[budget]', 'requests = 1', 'request_bytes = 1000', 'response_bytes = 1000', 'in_flight = 1', 'deadline_seconds = 30',
+    ].join("\n"))
+    const child = Bun.spawn([
+      "bun", "test/commands.ts", "review", "--repo", "owner/repo", "--pr", "7", "--trigger-comment", "900",
+      "--trusted-sha", "1".repeat(40), "--run-id", "55", "--run-attempt", "1", "--out", out,
+      "--repo-dir", join(dir, "missing"), "--work-dir", dir, "--config", config, "--criteria", "test/fixtures/criteria.json",
+      "--profile", "profiles/claude.toml", "--image", "fixture", "--herdr", "missing", "--cliproxy-archive", "missing",
+    ], {
+      cwd: join(import.meta.dir, ".."), stdout: "pipe", stderr: "pipe",
+      env: { PATH: process.env.PATH ?? "", GITHUB_TOKEN: "fixture", GITHUB_API_URL: "http://127.0.0.1:" + github.port },
+    })
+    expect(await child.exited).toBe(0)
+    const result = Effect.runSync(decodeStrict(Result, "result")(await Bun.file(out).json()))
+    expect(result.outcome).toMatchObject({ _tag: "infrastructure", reason: "unauthorized" })
+    expect(result.review).toBeNull()
+  } finally {
+    await rm(dir, { force: true, recursive: true })
+  }
 })

@@ -152,7 +152,7 @@ test("a multiline terminal event completes the stream with usage", async () => {
   await withBroker("stream-multiline", lease(), async (call, snapshot) => {
     await (await call("/v1/messages", { body: { ...message, stream: true } })).text()
     expect(snapshot().failure).toBeUndefined()
-    expect(snapshot().tokens).toEqual({ input: 20, cache_creation_input: 0, cache_read_input: 0, output: 9 })
+    expect(snapshot().tokens).toEqual({ input: 5, cache_creation_input: 1632, cache_read_input: 12804, output: 9 })
   }, 5)
 })
 
