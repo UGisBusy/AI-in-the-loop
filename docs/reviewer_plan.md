@@ -100,7 +100,7 @@ Use `Effect.scoped` for sockets, processes and containers. Verify cleanup on com
 
 `src/relay.ts`: container loopback port 8317 → `/run/prq/broker.sock` → host `src/broker.ts`. Keep upstream credentials on the host, out of logs, agent-visible requests and results.
 
-Issue short-lived per-run leases restricted to the selected model and profile routes. Configure request count, request/response bytes, concurrency and time budgets. Require terminal stream events; record only reported usage. Reference protocol: Messages.
+Issue short-lived per-run leases restricted to the selected model and profile routes. Configure request count, request/response bytes, concurrency and time budgets. Join each event’s `data:` lines with a newline. Require a complete terminal event. Sum `input_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens` and `output_tokens` separately across turns. Use the latest cumulative count per field in each turn. Omitted cache counters contribute zero. Usage stays `unknown` if a turn lacks input or output, a stream fails, requests are still running or no turn reports usage. Reference protocol: Messages.
 
 Mock successful and refused requests, limits, cancellation and incomplete streams.
 
@@ -217,4 +217,4 @@ bun run build
 
 Reproduce one success and one failure per task. Compare behavior and contracts with the prototype, not source similarity. Link mock, replay and live evidence separately.
 
-For [cost comparisons](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/12), hold PR revisions and criteria constant. Record model, input/output tokens across all turns, elapsed time, known cost and disagreements with human judgments.
+For [cost comparisons](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/12), hold PR revisions and criteria constant. Record model, uncached input, cache writes, cache reads and output tokens across all turns, elapsed time, known cost and disagreements with human judgments.

@@ -1,6 +1,8 @@
 import { Effect } from "effect"
 import { Command, Flag } from "effect/cli"
 import { BunRuntime, BunServices } from "@effect/platform-bun"
+import { serveRelay } from "./relay.ts"
+import { doctor as checkRuntime } from "./sandbox.ts"
 
 export class NotBuilt extends Error {
   constructor(readonly command: string) {
@@ -33,9 +35,22 @@ const replay = Command.make(
   notBuilt("replay"),
 )
 
-const doctor = Command.make("doctor", {}, notBuilt("doctor"))
+const doctor = Command.make(
+  "doctor",
+  { outputDir: Flag.String("output-dir"), maxOutputBytes: Flag.Int("max-output-bytes") },
+  ({ outputDir, maxOutputBytes }) => checkRuntime({ outputDir, maxOutputBytes }).pipe(Effect.tap(() => Effect.sync(() => console.log("ok")))),
+)
 
-const relay = Command.make("relay", { socket: Flag.String("socket"), port: Flag.Int("port") }, notBuilt("relay"))
+const relay = Command.make("relay", { socket: Flag.String("socket"), port: Flag.Int("port") }, ({ socket, port }) =>
+  Effect.acquireRelease(
+    Effect.sync(() => serveRelay(socket, port)),
+    (server) => Effect.promise(() => server.stop(true)),
+  ).pipe(
+    Effect.tap((server) => Effect.sync(() => console.error(`RELAY_READY ${server.port}`))),
+    Effect.andThen(Effect.never),
+    Effect.scoped,
+  ),
+)
 
 export const prq = Command.make("prq").pipe(Command.withSubcommands([review, publish, replay, doctor, relay]))
 
