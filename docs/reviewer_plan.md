@@ -108,9 +108,9 @@ Mock successful and refused requests, limits, cancellation and incomplete stream
 
 **Everything runs in GitHub Actions.** Run CLIProxyAPI 8.1.8 temporarily alongside the broker on the same GitHub-hosted runner, outside the sandbox. No separate deployment or persistent gateway.
 
-The live path is terminal agent → relay → broker → CLIProxyAPI → provider. Require an authenticated personal subscription explicitly supported for this use. No paid API keys, shared logins, copied sessions or account/model fallback. Stop if authorization is unavailable.
+The live path is terminal agent → relay → broker → CLIProxyAPI → Claude. The protected `prq` environment supplies one short-lived Claude OAuth file as the base64 secret `PRQ_LIVE_AUTH`. The review process writes it under `$RUNNER_TEMP` with umask 077. CLIProxyAPI uses config version 8, a private `oauth.auth-dir`, one per-run upstream token in `access.api-keys` and zero request retries.
 
-The prototype’s `src/sidecar.ts` starts a process with existing authentication. Its Claude-only configuration and direct mock route do not implement subscription sign-in. Keep model access independent of the agent profile. Follow the [Actions secrets and token refresh experiments](reviewer_experiments.md). Test expiry, refusal, overlapping reviews, interrupted renewal and fresh-runner continuity with synthetic data. N8 verifies live access.
+Keep the agent profile independent of model access. Reject missing or expiring access before launching CLIProxyAPI. The owner replaces the secret between runs. Keep refresh credentials, paid keys and account or model fallback out of the workflow. Test expiry, refusal, overlapping reviews, interruption and fresh-runner continuity with synthetic data. See the [Actions experiments](reviewer_experiments.md).
 
 ### Sandbox
 
@@ -190,7 +190,7 @@ Queue by PR. Separate jobs:
 
 Mock creation, updates, repeated failure, stale results, reruns and isolation. Use a second account for unauthorized and fork cases.
 
-Mock the full CLIProxyAPI path first: GPT 6.1 Terra, medium effort, standard tier. Verify protocol and effective settings. Complete the [subscription acceptance checks](reviewer_experiments.md#evidence-still-needed-for-n6-and-n8). Without confirmed provider support, mark live testing blocked. Otherwise link the authenticated review run and comment on a teammate’s fork PR.
+Use the [installation guide](../reviewer/templates/github/README.md) and [hosted cases](../reviewer/acceptance/hosted-cases.md). Run the full Messages path against the loopback fixture first. Then set `PRQ_MODE=live` for Claude OAuth through CLIProxyAPI 8.1.8. Verify the configured model and complete the [subscription checks](reviewer_experiments.md#evidence-still-needed-for-n6-and-n8). Link the authenticated run and comment on a teammate’s fork PR separately from mock evidence.
 
 ## R6
 

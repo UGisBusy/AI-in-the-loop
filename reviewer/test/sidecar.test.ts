@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from "bun:test"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { Effect, Fiber } from "effect"
+import { Effect, Fiber, Redacted, Schema } from "effect"
 import { serveRelay } from "../src/relay.ts"
 import { type Inference, startInference } from "../src/sidecar.ts"
 
@@ -49,7 +49,7 @@ const ask = (input: Inference) => Effect.gen(function* () {
 })
 
 for (const [name, access] of [
-  ["unsupported subscription sign-in", { _tag: "subscription" }],
+  ["missing Claude OAuth file", { _tag: "subscription" }],
   ["expired authorization", { ...active, expiresAt: Date.now() - 1 }],
   ["expiry during review", { ...active, expiresAt: Date.now() + 1000 }],
   ["refused authorization", { ...active, status: "refused" }],
@@ -148,3 +148,64 @@ test.skipIf(!installed)("CLIProxyAPI 8.1.8 forwards one Messages request to the 
   expect(requests).toHaveLength(1)
   expect(requests[0]?.body).toMatchObject({ model })
 }, 15_000)
+
+const oauth = {
+  type: "claude", email: "fixture@example.invalid", access_token: "synthetic-value", expired: new Date(Date.now() + 3_600_000).toISOString(),
+}
+const subscription = (value: unknown): Inference => ({
+  ...run,
+  access: { _tag: "subscription", login: Redacted.make(Buffer.from(JSON.stringify(value)).toString("base64")) },
+  executable: { _tag: "fixture", binary: join(import.meta.dir, "mock-oauth.ts") },
+})
+
+// AI-written.
+test("one private OAuth login reaches the sidecar and disappears on completion", async () => {
+  const result = await Effect.runPromise(Effect.scoped(ask(subscription(oauth))))
+  expect(result.status).toBe(200)
+  const { home } = Schema.decodeUnknownSync(Schema.Struct({ home: Schema.String }))(JSON.parse(result.body))
+  expect(existsSync(home)).toBe(false)
+  expect(JSON.stringify(result)).not.toContain(oauth.access_token)
+})
+
+// AI-written.
+test("cancellation removes the private Claude login and stops its sidecar", async () => {
+  const ready = Promise.withResolvers<string>()
+  const fiber = Effect.runFork(Effect.scoped(ask(subscription(oauth)).pipe(
+    Effect.tap(({ body }) => Effect.sync(() => ready.resolve(body))),
+    Effect.tapError((error) => Effect.sync(() => ready.reject(error))),
+    Effect.andThen(Effect.never),
+  )))
+  const { home, pid } = await ready.promise.then((body) =>
+    Schema.decodeUnknownSync(Schema.Struct({ home: Schema.String, pid: Schema.Int }))(JSON.parse(body)),
+  ).finally(() => Effect.runPromise(Fiber.interrupt(fiber)))
+  expect(existsSync(home)).toBe(false)
+  expect(() => process.kill(pid, 0)).toThrow()
+})
+
+// AI-written.
+test("a malformed environment secret never reaches the sidecar or failure detail", async () => {
+  const access = { _tag: "subscription", login: Redacted.make("invalid-base64!") } as const
+  const result = await Effect.runPromise(Effect.result(Effect.scoped(startInference({ ...subscription(oauth), access }))))
+  expect(result._tag === "Failure" && result.failure).toMatchObject({ reason: "unauthorized" })
+  expect(JSON.stringify(result)).not.toContain("invalid-base64!")
+})
+
+// AI-written.
+test("refresh credentials, expired logins and additional accounts stop before launch", async () => {
+  for (const login of [
+    { ...oauth, refresh_token: "synthetic" }, { ...oauth, expired: "2020-01-01T00:00:00Z" },
+    { ...oauth, expired: new Date(Date.now() + 1_000).toISOString() }, { ...oauth, expired: "unknown" },
+    [oauth, oauth], { ...oauth, api_key: "synthetic" }, { ...oauth, type: "codex" },
+  ]) {
+    const result = await Effect.runPromise(Effect.result(Effect.scoped(startInference(subscription(login)))))
+    expect(result._tag === "Failure" && result.failure).toMatchObject({ reason: "unauthorized" })
+    expect(JSON.stringify(result)).not.toContain(oauth.access_token)
+  }
+})
+
+// AI-written.
+test("a missing model stops startup even when the sidecar offers a different model", async () => {
+  const input = { ...subscription(oauth), model: "unavailable" }
+  const result = await Effect.runPromise(Effect.result(Effect.scoped(startInference(input))))
+  expect(result._tag === "Failure" && result.failure).toMatchObject({ reason: "runtime_unavailable" })
+})

@@ -3,7 +3,9 @@ import { Command, Flag } from "effect/cli"
 import { BunRuntime, BunServices } from "@effect/platform-bun"
 import { handlers } from "./checks.ts"
 import { parseConfig } from "./config.ts"
-import type { EncodeRequest } from "./context.ts"
+import * as context from "./context.ts"
+import * as criteria from "./criteria.ts"
+import * as render from "./render.ts"
 import type { LoadCriteria } from "./criteria.ts"
 import { layerGitHub } from "./forge/github.ts"
 import { makeJudge } from "./judge.ts"
@@ -18,7 +20,7 @@ import { decodeStrict } from "./schema.ts"
 
 export type Dependencies = Publisher & Preparation & {
   readonly loadCriteria: LoadCriteria
-  readonly encodeRequest: EncodeRequest
+  readonly encodeRequest: context.EncodeRequest
 }
 
 const runFlags = {
@@ -74,6 +76,10 @@ const review = (dependencies?: Dependencies) => Command.make(
     Effect.gen(function* () {
       if (!dependencies) return yield* Effect.fail(new Error("review requires N4"))
       const run = yield* runIdentity(flags)
+      const login = Redacted.make(process.env.PRQ_LIVE_AUTH ?? "")
+      delete process.env.PRQ_LIVE_AUTH
+      const mockPort = process.env.PRQ_MOCK_PORT
+      if (mockPort !== undefined && Redacted.value(login)) return yield* Effect.fail(new Error("Choose one provider"))
       const config = yield* parseConfig(yield* text(flags.config))
       const criteria = yield* dependencies.loadCriteria(yield* text(flags.criteria))
       const profile = yield* loadProfile(yield* text(flags.profile))
@@ -82,7 +88,9 @@ const review = (dependencies?: Dependencies) => Command.make(
         profile,
         inference: {
           executable: { _tag: "release", archive: flags.cliproxyArchive },
-          access: { _tag: "subscription" },
+          access: mockPort === undefined
+            ? { _tag: "subscription", login }
+            : { _tag: "synthetic", providerPort: Number(mockPort), status: "active", expiresAt: Number.MAX_SAFE_INTEGER },
           model: config.model,
           budget: config.budget,
         },
@@ -169,4 +177,10 @@ export const prq = (dependencies?: Dependencies) => Command.make("prq").pipe(
 export const main = (dependencies?: Dependencies) =>
   BunRuntime.runMain(Command.run(prq(dependencies), { version: "0.0.0" }).pipe(Effect.provide(BunServices.layer)))
 
-if (import.meta.main) main()
+if (import.meta.main) {
+  const installed: Partial<Dependencies> & Record<string, unknown> = { ...context, ...criteria, ...render }
+  const { buildRequest, encodeRequest, descriptionDigest, dispatch, loadCriteria, renderReview, renderFailure } = installed
+  main(buildRequest && encodeRequest && descriptionDigest && dispatch && loadCriteria && renderReview && renderFailure
+    ? { buildRequest, encodeRequest, descriptionDigest, dispatch, loadCriteria, renderReview, renderFailure }
+    : undefined)
+}

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test"
 import { readdir } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { Effect, Schema } from "effect"
+import { provider } from "../acceptance/hosted-mock.ts"
 import { ReviewRequest } from "../src/context.ts"
 import { loadProfile } from "../src/profile.ts"
 import { collect, type Report } from "../src/report.ts"
@@ -20,31 +21,6 @@ const request = Schema.decodeUnknownSync(ReviewRequest, { onExcessProperty: "err
 const report: Report = {
   version: 1, head_sha: request.review.head_sha,
   criteria: [{ id: "problem_stated", status: "pass", evidence: "You say the index omits new pages." }],
-}
-
-const Messages = Schema.Struct({
-  model: Schema.Literal(model),
-  stream: Schema.optionalKey(Schema.Boolean),
-  tools: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.String }))),
-  messages: Schema.Array(Schema.Struct({
-    content: Schema.Union([Schema.String, Schema.Array(Schema.Struct({ type: Schema.String }))]),
-  })),
-})
-
-const summarize = (path: string, raw: unknown) => {
-  const body = Schema.decodeUnknownOption(Schema.Struct({
-    model: Schema.optionalKey(Schema.Unknown), stream: Schema.optionalKey(Schema.Unknown),
-    tools: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.optionalKey(Schema.Unknown) }))),
-    messages: Schema.optionalKey(Schema.Array(Schema.Struct({ role: Schema.Unknown, content: Schema.Unknown }))),
-  }))(raw)
-  if (body._tag === "None") return { path, body: "unexpected shape" }
-  const { model, stream, tools, messages } = body.value
-  return {
-    path, model, stream, tools: tools?.map((tool) => tool.name),
-    messages: messages?.map(({ role, content }) => ({
-      role, content: Array.isArray(content) ? content.map((block: { type?: unknown }) => block.type) : typeof content,
-    })),
-  }
 }
 
 const CANARY = "prq-candidate-instruction"
@@ -73,43 +49,6 @@ const plantConfiguration = async (candidate: string) => {
   ])
 }
 
-const provider = (seen: unknown[], bodies: string[]) => Bun.serve({
-  hostname: "127.0.0.1", port: 0,
-  async fetch(req) {
-    const path = new URL(req.url).pathname
-    const text = await req.text()
-    bodies.push(text)
-    const raw: unknown = JSON.parse(text)
-    seen.push(summarize(path, raw))
-    if (path === "/v1/messages/count_tokens") return Response.json({ input_tokens: 11 })
-    if (path !== "/v1/messages") return new Response(null, { status: 404 })
-    const body = Schema.decodeUnknownSync(Messages)(raw)
-    const write = body.tools?.some((tool) => tool.name === "Write") &&
-      !body.messages.some(({ content }) => typeof content !== "string" && content.some((block) => block.type === "tool_result"))
-    const block = write
-      ? { type: "tool_use", id: "toolu_mock", name: "Write", input: { file_path: request.report_path, content: JSON.stringify(report) } }
-      : { type: "text", text: "Done." }
-    const message = {
-      id: "msg_" + crypto.randomUUID(), type: "message", role: "assistant", model, content: [block],
-      stop_reason: write ? "tool_use" : "end_turn", stop_sequence: null, usage: { input_tokens: 11, output_tokens: 7 },
-    }
-    if (!body.stream) return Response.json(message)
-    const events = [
-      { type: "message_start", message: { ...message, content: [], stop_reason: null, usage: { input_tokens: 11, output_tokens: 0 } } },
-      { type: "content_block_start", index: 0, content_block: write ? { ...block, input: {} } : { type: "text", text: "" } },
-      { type: "content_block_delta", index: 0, delta: write
-        ? { type: "input_json_delta", partial_json: JSON.stringify(block.input) }
-        : { type: "text_delta", text: block.text } },
-      { type: "content_block_stop", index: 0 },
-      { type: "message_delta", delta: { stop_reason: message.stop_reason, stop_sequence: null }, usage: { output_tokens: 7 } },
-      { type: "message_stop" },
-    ]
-    return new Response(events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(""), {
-      headers: { "content-type": "text/event-stream" },
-    })
-  },
-})
-
 // AI-written.
 test.skipIf(process.env.PRQ_SMOKE !== "1")("the terminal writes a valid review through CLIProxyAPI under gVisor without candidate configuration", async () => {
   const { RUNNER_TEMP: temp, PRQ_CLIPROXY_ARCHIVE: archive } = process.env
@@ -121,7 +60,7 @@ test.skipIf(process.env.PRQ_SMOKE !== "1")("the terminal writes a valid review t
   await plantConfiguration(join(root, "candidate"))
   const seen: unknown[] = []
   const bodies: string[] = []
-  const mock = provider(seen, bodies)
+  const mock = provider(async () => report, false, seen, bodies)
   let diagnostics: unknown = { provider: seen }
   try {
     const { broker, driver, screen } = await Effect.runPromise(runTerminal({
