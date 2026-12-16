@@ -1,5 +1,5 @@
 import type { Effect } from "effect"
-import type { BuildRequest, PullRequestFacts } from "../src/context.ts"
+import type { BuildRequest, DescriptionDigest, EncodeRequest, PullRequestFacts } from "../src/context.ts"
 import type { Dispatch, Handler, Handlers, LoadCriteria } from "../src/criteria.ts"
 import type { CriterionResult } from "../src/outcome.ts"
 import type { ReviewComment, RenderFailure, RenderReview } from "../src/render.ts"
@@ -13,6 +13,8 @@ export function downstream(
     load: LoadCriteria
     split: Dispatch
     build: BuildRequest
+    digest: DescriptionDigest
+    encode: EncodeRequest
     collect: Collect
     validate: ValidateReport
     render: RenderReview
@@ -22,7 +24,11 @@ export function downstream(
   const { scripted, judged } = api.split(comment.criteria, handlers, facts.description)
   const request = api.build(facts, judged, scripted)
   const read: Effect.Effect<Report, ReportRejected> = api.collect(request.report_path, request)
+  const encoded: string = api.encode(request)
+  const digest: string = api.digest(facts.description)
   return {
+    encoded,
+    digest,
     read,
     loaded: api.load("{}"),
     validated: api.validate("{}", request),

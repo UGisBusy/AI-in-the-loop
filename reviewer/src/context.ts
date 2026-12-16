@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { Part } from "./criteria.ts"
 import { CriterionResult, ReviewIdentity } from "./outcome.ts"
-import { PositiveInt, Sha } from "./schema.ts"
+import { PositiveInt, Repository, Sha } from "./schema.ts"
 
 export const Commit = Schema.Struct({ sha: Sha, message: Schema.String })
 
@@ -14,7 +14,7 @@ export const Omitted = Schema.Struct({
 
 export const ReviewRequest = Schema.Struct({
   version: Schema.Literal(1),
-  repository: Schema.NonEmptyString,
+  repository: Repository,
   pr: PositiveInt,
   review: ReviewIdentity,
   title: Schema.String,
@@ -35,3 +35,7 @@ export type PullRequestFacts = Omit<ReviewRequest, "version" | "review" | "judge
 }
 
 export type BuildRequest = (facts: PullRequestFacts, judge: ReviewRequest["judge"], scripted: ReviewRequest["scripted"]) => ReviewRequest
+
+export type DescriptionDigest = (description: string) => string
+
+export type EncodeRequest = (request: ReviewRequest) => string

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test"
 import { Exit, Schema } from "effect"
 import { encodeResult, Outcome, Result, ReviewIdentity } from "../src/outcome.ts"
+import { Repository, Sha } from "../src/schema.ts"
 
 const decode = (schema: Schema.ConstraintDecoder<unknown>, input: unknown) =>
   Schema.decodeUnknownExit(schema, { onExcessProperty: "error" })(input)
@@ -45,14 +46,28 @@ for (const [name, criterion] of Object.entries(rejected)) {
 }
 
 // AI-written.
-test("an n/a result survives the result round trip", () => {
+test("a reviewed result with a pass, an n/a and a failure survives the result round trip", () => {
   const result = {
     version: 1, review: null, requested_by: "carol", agent: null, herdr: null, model: "m", usage: "unknown", durations_ms: {},
     run: { repository: "owner/repo", pr: 1, trigger_comment_id: "1", trusted_sha: sha, run_id: "1", run_attempt: 1 },
-    outcome: { _tag: "reviewed", criteria: [{ id: "verification_media", status: "n/a", evidence: "No rendered page changed." }] },
+    outcome: { _tag: "reviewed", criteria: [passed, failed, { id: "verification_media", status: "n/a", evidence: "No rendered page changed." }] },
   }
   const parsed = Schema.decodeUnknownSync(Result, { onExcessProperty: "error" })(result)
   expect(JSON.parse(encodeResult(parsed))).toEqual(result)
+})
+
+// AI-written.
+test("a sha must be lowercase hex", () => {
+  expect(Exit.isSuccess(decode(Sha, "ab".repeat(20)))).toBe(true)
+  expect(Exit.isFailure(decode(Sha, "AB".repeat(20)))).toBe(true)
+})
+
+// AI-written.
+test("a repository is owner and name", () => {
+  expect(Exit.isSuccess(decode(Repository, "owner/repo"))).toBe(true)
+  for (const repository of ["owner", "owner/repo/extra", "owner/ repo", "/repo"]) {
+    expect(Exit.isFailure(decode(Repository, repository))).toBe(true)
+  }
 })
 
 // AI-written.

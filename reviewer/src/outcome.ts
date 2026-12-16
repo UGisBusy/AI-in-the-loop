@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { NonBlank, PositiveInt, Sha, SingleLine } from "./schema.ts"
+import { NonBlank, PositiveInt, Repository, Sha, SingleLine } from "./schema.ts"
 
 export const ReviewIdentity = Schema.Struct({
   trusted_sha: Sha,
@@ -11,7 +11,7 @@ export const ReviewIdentity = Schema.Struct({
 export type ReviewIdentity = typeof ReviewIdentity.Type
 
 export const RunIdentity = Schema.Struct({
-  repository: Schema.String.check(Schema.isPattern(/^[^/\s]+\/[^/\s]+$/)),
+  repository: Repository,
   pr: PositiveInt,
   trigger_comment_id: Schema.NonEmptyString,
   trusted_sha: Sha,
