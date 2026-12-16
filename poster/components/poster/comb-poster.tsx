@@ -3,14 +3,14 @@ import { ReviewDiagram } from "./review-diagram"
 import "./poster.css"
 
 const principles = [
-  { title: "No new tool", text: "Your agent reviews with the repo’s skills, hooks and rules." },
+  { title: "No new tool", text: "Your agent reviews with the repo’s rules and hooks." },
   { title: "Your subscription", text: "Reviews run on your plan, not a paid API key." },
   { title: "Safe sandbox", text: "Shown above: PR code can’t reach your credentials." },
 ] as const
 
 function Principles() {
   return <section className="principles">
-    <h2>A reviewer you don’t configure.</h2>
+    <h2>The idea behind Comb</h2>
     <ul>
       {principles.map(({ title, text }) => <li key={title}>
         <strong>{title}</strong>
