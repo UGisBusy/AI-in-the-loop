@@ -137,15 +137,15 @@
 **Alternative rejected:** `claude setup-token`, a Claude Code login that gives up the separation of agent and model from 9 Dec. A project API key, which bills per token (about 0.31 USD per review for the CP2 bot).\
 **Led by:** Daniel
 
-## 2026-12-16 — Cut rule: neither prototype qualifies, the report describes the new reviewer
-**What:** At 12:00 neither prototype met the [cut rule](docs/cp3_evidence.md#prototype-choice). The new reviewer has nothing merged on `main`: N1, N3a, N6, N5, N3b and N8 are open as #40 to #42 and #44 to #46, and N2 and N4 have no PR yet. The Python bot has no live review comment. Our report describes the new reviewer as the prototype.\
-**Why:** The new reviewer is the only one that produced a live model review: [run 49493843343](https://github.com/stickerdaniel/prq-spike/actions/runs/49493843343) posted a [review on spike PR 5](https://github.com/stickerdaniel/prq-spike/pull/5#issuecomment-7644504283) through CLIProxyAPI under gVisor and Herdr on a hosted runner. A live run of the Python bot needs a paid API key, and the cut rule allows no paid API fallback.\
-**Blocker and next step:** N2 (heyvrann) and N4 (UGisBusy) block every review with the new reviewer. I asked both for their PR dates [on #40](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/40#issuecomment-7739185804). UGisBusy posts the dates by 14:00 today. The retest is a `/review` on a teammate's fork PR once N2 and N4 are merged, at a time we agree on #40.\
+## 2026-12-16 — The new reviewer is our prototype, the cut check moves to 18 Dec
+**What:** We submit the new reviewer as our final prototype. At the 12:00 [cut check](docs/cp3_evidence.md#prototype-choice) it did not qualify yet: nothing is merged on `main`, N1, N3a, N6, N5, N3b and N8 are open as #40 to #42 and #44 to #46, and N2 and N4 have no PR yet. We move the check to 18 Dec, after the team reviewed and merged N1 to N8.\
+**Why:** The new reviewer is the only prototype with a live model review: [run 49493843343](https://github.com/stickerdaniel/prq-spike/actions/runs/49493843343) posted a [review on spike PR 5](https://github.com/stickerdaniel/prq-spike/pull/5#issuecomment-7644504283) through CLIProxyAPI under gVisor and Herdr on a hosted runner. A live run of the Python bot needs a paid API key, and the cut rule allows no paid API fallback. UGisBusy reviews from 14:00 today, so 12:00 came too early for a team decision.\
+**Blocker and next step:** N2 (heyvrann) and N4 (UGisBusy) block every review with the new reviewer. I asked both for their PR dates [on #40](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/40#issuecomment-7739185804). The retest on 18 Dec is a `/review` on a teammate's fork PR.\
 **Alternative rejected:** The Python bot as the prototype.\
 **Led by:** Daniel
 
 ## 2026-12-16 — Comb's review comment drops the CP2 score and layout
 **What:** I dropped the 0 to 100 score from the review comment. An alert box states the verdict, the findings are grouped as P1 Fix first, P2 Before merge and P3 Polish, and every finding shows its evidence and its fix. Each criteria point carries a priority, and the `check` field is gone. Inline comments on diff lines follow in a separate PR.\
 **Why:** The score came over from the CP2 bot and invites edits for points, while the verdict already follows from the failed checks. Priorities tell contributors what to fix first. [Design discussion in #37](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/37#issuecomment-7757515295).\
-**Alternative rejected:** Porting the CP2 comment byte for byte, as the N2 plan said.\
+**Alternative rejected:** Porting the CP2 score and layout to the new reviewer, as the N2 plan said.\
 **Led by:** Daniel
