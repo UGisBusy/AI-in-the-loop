@@ -21,7 +21,7 @@ export const ReviewRequest = Schema.Struct({
   description: Schema.String,
   commits: Schema.Array(Commit),
   linked_issues: Schema.Array(LinkedIssue),
-  diff: Schema.String,
+  diff_path: Schema.Literal("/output/diff.patch"),
   omitted: Schema.Array(Omitted),
   judge: Schema.Array(Part),
   scripted: Schema.Array(CriterionResult),
@@ -30,8 +30,9 @@ export const ReviewRequest = Schema.Struct({
 })
 export type ReviewRequest = typeof ReviewRequest.Type
 
-export type PullRequestFacts = Omit<ReviewRequest, "version" | "review" | "judge" | "scripted" | "candidate_path" | "report_path"> & {
+export type PullRequestFacts = Omit<ReviewRequest, "version" | "review" | "diff_path" | "judge" | "scripted" | "candidate_path" | "report_path"> & {
   readonly review: Omit<ReviewIdentity, "description_sha256">
+  readonly diff: string
 }
 
 export type BuildRequest = (facts: PullRequestFacts, judge: ReviewRequest["judge"], scripted: ReviewRequest["scripted"]) => ReviewRequest

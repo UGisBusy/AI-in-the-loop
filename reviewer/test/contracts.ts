@@ -1,5 +1,5 @@
 import type { Effect } from "effect"
-import type { BuildRequest, DescriptionDigest, EncodeRequest, PullRequestFacts } from "../src/context.ts"
+import type { BuildRequest, DescriptionDigest, EncodeRequest, PullRequestFacts, ReviewRequest } from "../src/context.ts"
 import type { Dispatch, Handler, Handlers, LoadCriteria } from "../src/criteria.ts"
 import type { CriterionResult } from "../src/outcome.ts"
 import type { ReviewComment, RenderFailure, RenderReview } from "../src/render.ts"
@@ -26,9 +26,13 @@ export function downstream(
   const read: Effect.Effect<Report, ReportRejected> = api.collect(request.report_path, request)
   const encoded: string = api.encode(request)
   const digest: string = api.digest(facts.description)
+  const diff: string = facts.diff
+  const diffPath: "/output/diff.patch" = request.diff_path
   return {
     encoded,
     digest,
+    diff,
+    diffPath,
     read,
     loaded: api.load("{}"),
     validated: api.validate("{}", request),
@@ -42,6 +46,8 @@ export const attach = (id: string, handler: Handler, description: string): Reado
 ]
 
 type Holds<T extends true> = T
+
+export type RequestLeavesOutTheDiff = Holds<"diff" extends keyof ReviewRequest ? false : true>
 
 export type FailureNeedsTitle = Holds<
   { readonly status: "fail"; readonly evidence: string; readonly fix: string } extends ReturnType<Handler> ? false : true

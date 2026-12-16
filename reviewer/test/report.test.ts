@@ -17,7 +17,7 @@ const judge = baselineCriteria.parts
 const request = Schema.decodeUnknownSync(ReviewRequest, { onExcessProperty: "error" })({
   version: 1, repository: "owner/repo", pr: 1,
   review: { head_sha: head, trusted_sha: head, base_sha: head, merge_base: head, description_sha256: "a".repeat(64) },
-  title: "", description: "", commits: [], linked_issues: [], diff: "", omitted: [], judge,
+  title: "", description: "", commits: [], linked_issues: [], diff_path: "/output/diff.patch", omitted: [], judge,
   scripted: [{ id: "summary_filled", status: "pass", evidence: "The `## Summary` section has content." }],
   candidate_path: "/candidate", report_path: "/output/report.json",
 })

@@ -74,7 +74,7 @@ const request = {
   description: "## Summary\n\nShorter row.",
   commits: [{ sha: sha("4"), message: "docs: shorten a row" }],
   linked_issues: [],
-  diff: "",
+  diff_path: "/output/diff.patch",
   omitted: [{ path: "vendor/lib", kind: "gitlink" }],
   judge: baselineCriteria.parts,
   scripted: [],
@@ -88,8 +88,9 @@ test("a review request decodes", () => {
 })
 
 // AI-written.
-test("a review request cannot move the report out of /output", () => {
+test("a review request cannot move the report or the diff out of /output", () => {
   expect(Exit.isFailure(decode(ReviewRequest, { ...request, report_path: "/workspace/report.json" }))).toBe(true)
+  expect(Exit.isFailure(decode(ReviewRequest, { ...request, diff_path: "/candidate/diff.patch" }))).toBe(true)
 })
 
 const run = { repository: "stickerdaniel/linkedin-mcp-server", pr: 1415, trigger_comment_id: "1", trusted_sha: sha("1"), run_id: "7", run_attempt: 1 }
