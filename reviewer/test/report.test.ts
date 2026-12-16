@@ -51,8 +51,10 @@ test("a missing report", async () => {
   expect(await rejected(join(dir, "absent.json"))).toBe("report_missing")
 })
 
+const posixOnly = test.skipIf(process.platform === "win32")
+
 // AI-written.
-test("a symlink is not followed", async () => {
+posixOnly("a symlink is not followed", async () => {
   const target = await file(good)
   await symlink(target, join(dir, "link.json"))
   expect(await rejected(join(dir, "link.json"))).toBe("report_invalid")
@@ -66,7 +68,7 @@ test("a hard link to another file is refused", async () => {
 })
 
 // AI-written.
-test("a FIFO does not block the read", async () => {
+posixOnly("a FIFO does not block the read", async () => {
   const fifo = join(dir, "fifo.json")
   Bun.spawnSync(["mkfifo", fifo])
   expect(await rejected(fifo)).toBe("report_invalid")
