@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 258" role="img" aria-label="Comb, a stern honeybee with folded arms" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#ffcf24" stroke="#202124" stroke-width="5">
+<g stroke="#fffdf6" stroke-width="4">
+<path transform="translate(106 39)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffe78b"/>
+<path transform="translate(174 39)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffbf00"/>
+<path transform="translate(208 98)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffcf24"/>
+<path transform="translate(140 98)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffbf00"/>
+<path transform="translate(174 157)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffe78b"/>
+<path transform="translate(106 157)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffcf24"/>
+<path transform="translate(208 216)" d="M0-37 32-18.5V18.5L0 37-32 18.5V-18.5Z" fill="#ffbf00"/>
+</g>
+<g transform="translate(-2 0)">
+<g transform="rotate(-3 119 131)">
+<path d="M115 130C119 85 140 43 161 43C172 43 178 51 178 62C178 86 152 118 115 130Z" fill="#fffdf6" stroke="none"/>
+<path d="M115 130C146 97 169 77 174 49Q178 54 178 62C178 86 152 118 115 130Z" fill="#e7e5da" stroke="none"/>
+<path d="M115 130C119 85 140 43 161 43C172 43 178 51 178 62C178 86 152 118 115 130Z" fill="none"/>
+</g>
+<g transform="rotate(1 119 131)">
+<path d="M122 133C141 112 170 98 190 98C203 98 210 104 210 114C210 135 167 148 122 133Z" fill="#fffdf6" stroke="none"/>
+<path d="M122 133C154 134 194 125 208 106Q210 109 210 114C210 135 167 148 122 133Z" fill="#e7e5da" stroke="none"/>
+<path d="M122 133C141 112 170 98 190 98C203 98 210 104 210 114C210 135 167 148 122 133Z" fill="none"/>
+</g>
+<path d="M24 216C50 205 59 192 59 168C58 133 77 113 106 113C137 113 158 133 158 162C158 200 124 222 85 222C64 222 49 214 24 216Z" fill="#ffcf24" stroke="none"/>
+<path d="M24 216C41 209 50 201 54.7 191Q72 212 109 219Q93 224 67 221Q41 214 24 216Z" fill="#202124" stroke="none"/>
+<path d="M59 166Q101 199 155.5 179Q152 190 145 198Q93 212 57 183Z" fill="#202124" stroke="none"/>
+<path d="M79 140Q116 154 154 143L158 160Q123 171 72 153Z" fill="#202124" stroke="none"/>
+<path d="M24 216C50 205 59 192 59 168C58 133 77 113 106 113C137 113 158 133 158 162C158 200 124 222 85 222C64 222 49 214 24 216Z" fill="none"/>
+</g>
+<g>
+<path fill="none" d="M52 69Q49 45 26 39M84 69Q89 39 109 32" stroke-width="4.54"/><circle cx="26" cy="39" r="6.5" fill="#202124" stroke="none"/><circle cx="109" cy="32" r="6.5" fill="#202124" stroke="none"/>
+</g>
+<g transform="translate(71 104) scale(0.85) translate(-71 -100)" stroke-width="5.34">
+<path d="M16 103C16 73 39 53 71 53C104 53 126 73 126 103C126 131 104 146 71 146C38 146 16 131 16 103Z" fill="#ffcf24" stroke="none"/>
+<path d="M21 123C55 146 117 127 116 73C123 81 126 91 126 103C126 131 104 146 71 146Q37 146 23 126Z" fill="#ffbf00" stroke="none"/>
+<path d="M16 103C16 73 39 53 71 53C104 53 126 73 126 103C126 131 104 146 71 146C38 146 16 131 16 103Z" fill="none"/>
+<path d="M32 81L54 90M77 90L100 81" fill="none" stroke-width="4.43"/>
+<ellipse cx="44" cy="104" rx="7.1" ry="9.3" stroke="none" fill="#202124"/>
+<circle cx="45.6" cy="100.9" r="2.5" fill="#fffdf6" stroke="none"/>
+<ellipse cx="87" cy="104" rx="7.1" ry="9.3" stroke="none" fill="#202124"/>
+<circle cx="88.6" cy="100.9" r="2.5" fill="#fffdf6" stroke="none"/>
+<path d="M56 124Q65 121.5 75 123" fill="none" stroke-width="4.43"/>
+</g>
+<g transform="translate(79 151) scale(0.94) translate(-79 -154)" stroke-width="5.12">
+<path d="M57 151L88 137C103 130 110 150 97 157C85 164 68 173 53 173C30 173 32 144 49 144Q54 144 57 151Z" fill="#ffbf00"/>
+<path d="M97 154C111 139 130 163 113 172C101 178 75 168 56 158C44 152 51 133 65 139Z" fill="#ffcf24"/>
+<path d="M53 155L59 151" fill="none"/>
+</g>
+</g>
+</svg>
