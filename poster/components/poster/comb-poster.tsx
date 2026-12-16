@@ -29,20 +29,20 @@ function BeeMark() {
 function Timeline() {
   return <ol className="timeline" aria-label="Design timeline">
     <li>
-      <strong>CP2 / November</strong>
-      <p>Python → Claude API<br/>Key in repo secret<br/>88/90 offline judgments matched our labels.<br/>≈ US$0.31/review</p>
-    </li>
-    <li>
       <strong>28 Nov</strong>
       <p>Two outside testers asked for concrete results the bot had not required.</p>
     </li>
     <li>
+      <strong>29 Nov / CP2</strong>
+      <p><b>88/90</b> offline judgments matched our labels.<br/>≈ US$0.31 per review</p>
+    </li>
+    <li>
       <strong>9 Dec</strong>
-      <p>Reuse repo settings.<br/>Herdr for TUI features<br/>CLIProxyAPI for subscriptions</p>
+      <p>Comb reuses the repo’s settings, skills and hooks.</p>
     </li>
     <li>
       <strong>11 Dec</strong>
-      <p>gVisor isolates PRs.<br/>TypeScript on Bun<br/>Effect for cleanup</p>
+      <p>Model credentials stay outside the gVisor sandbox.</p>
     </li>
   </ol>
 }
@@ -52,20 +52,20 @@ export function CombPoster() {
     <header className="poster-header">
       <div>
         <h1>Inside a Comb review</h1>
-        <p>Does the PR description match the code?</p>
+        <p>Maintainers fix incomplete pull requests while other PRs wait.<br/>
+          <strong>Comb flags descriptions that don’t match the code.</strong>
+        </p>
       </div>
       <BeeMark/>
     </header>
 
     <section className="architecture">
-      <p>Maintainers fix incomplete PRs while<br/>other PRs wait. Comb asks first.</p>
-      <h2>CP3 design<span>GitHub Actions</span></h2>
       <ReviewDiagram/>
       <figure className="review-comment">
         <div className="comment-frame">
           <Image src="/review-comment.png" width={416} height={258} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
         </div>
-        <figcaption>Real review of a test PR in the new comment design</figcaption>
+        <figcaption>Test PR review in Comb’s new format</figcaption>
       </figure>
     </section>
 
