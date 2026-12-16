@@ -38,6 +38,36 @@
 .bee-mark { width: 115px; margin-bottom: 18px; }
 
 .architecture { position: relative; }
+.repo-link {
+  position: absolute;
+  top: 0;
+  right: var(--margin);
+  display: grid;
+  grid-template-columns: auto 62px;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 5px;
+  align-items: center;
+  justify-items: end;
+  color: inherit;
+  text-decoration: none;
+}
+.star-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.006em;
+  align-self: end;
+}
+.star-badge svg { width: 15px; height: 15px; fill: var(--primary); stroke: currentColor; stroke-width: .9; }
+.repo-url { grid-column: 1; font-size: 14px; font-weight: 500; align-self: start; }
+.repo-qr { grid-column: 2; grid-row: 1 / span 2; width: 62px; height: 62px; image-rendering: pixelated; }
 .review-diagram {
   width: 100%;
   height: 100%;
