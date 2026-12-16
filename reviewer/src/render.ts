@@ -52,6 +52,24 @@ const ESCAPED: Readonly<Record<string, string>> = {
 const WORD = /[A-Za-z0-9_]/
 const LOGIN = /[A-Za-z0-9]/
 
+// GitHub links a bare URL by itself, and an escape inside one ends up in the link
+// (`file\_name` points to `file%5C_name`), so a URL GitHub will link passes through
+// as written. GitHub's link runs to the next space or `<` and shows its whole target,
+// so `[x](y)` inside it is plain text. GitHub drops trailing punctuation from the link
+// by itself. A domain with `_` gets no link, so `_` ends the domain here and what
+// follows is escaped as usual.
+const BARE_URL = /(?:https?:\/\/|www\.)[A-Za-z0-9][A-Za-z0-9.-]*(?::\d+)?(?:[/?#][^\s<`]*)?/y
+/** GitHub links `http(s)://` unless a letter comes before it, and `www.` only after a space or `*_~(`. */
+const URL_AFTER = { scheme: /^$|[^A-Za-z]/, www: /^$|[\s*_~(]/ }
+
+/** The bare URL GitHub links at `at`, or "". */
+const bareUrl = (text: string, at: number) => {
+  BARE_URL.lastIndex = at
+  const url = BARE_URL.exec(text)?.[0]
+  if (url === undefined) return ""
+  return (url.startsWith("www.") ? URL_AFTER.www : URL_AFTER.scheme).test(text[at - 1] ?? "") ? url : ""
+}
+
 const backtickRun = (text: string, from: number) => {
   let end = from
   while (text[end] === "`") end++
@@ -88,6 +106,13 @@ const inlinePieces = (text: string): string[] => {
         i += run
         offset += run
       }
+      continue
+    }
+    const url = bareUrl(text, offset)
+    if (url !== "") {
+      pieces.push(url)
+      i += [...url].length
+      offset += url.length
       continue
     }
     const before = text[offset - 1] ?? ""
@@ -148,9 +173,16 @@ type Finding = { readonly part: Part; readonly point: Point; readonly result: Fa
 
 type Layout = { readonly prompt: boolean; readonly checks: boolean; readonly findings: number }
 
-const cell = (text: string) => text.replaceAll("|", "\\|")
+/** A table cell from trusted criteria: one line, with pipes escaped. */
+const cell = (text: string) => flatten(text).replaceAll("|", "\\|")
 
-const headline = (title: string) => `${inline(title)}${/[.!?]$/.test(flatten(title)) ? "" : "."}`
+/** Checks the title as shown, so one cut at the limit ends in the ellipsis alone. */
+const headline = (title: string) => {
+  const shown = inline(title)
+  return /[.!?…]$/.test(shown) ? shown : `${shown}.`
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 const render = (comment: ReviewComment, layout: Layout): string => {
   const byId = new Map(comment.results.map((result) => [result.id, result]))
@@ -173,11 +205,12 @@ const render = (comment: ReviewComment, layout: Layout): string => {
   const lines = [MARKER, "<h3>🐝 Comb review</h3>", ""]
   const first = stings[0]
   if (first) lines.push("> [!CAUTION]", `> **Changes requested.** ${headline(first.result.title)}`)
-  else if (polish) lines.push("> [!NOTE]", `> **Ready for human review.** ${polish} polish suggestions below.`)
+  else if (polish) lines.push("> [!NOTE]", `> **Ready for human review.** ${plural(polish, "polish suggestion", "polish suggestions")} below.`)
+  else if (apply === 1) lines.push("> [!TIP]", "> **Ready for human review.** The 1 check that applies is met.")
   else lines.push("> [!TIP]", `> **Ready for human review.** All ${apply} checks that apply are met.`)
   lines.push(
     "",
-    `<code>${STING} ${stings.length} stings</code>&nbsp; <code>${POLISH} ${polish} polish</code>&nbsp; <code>${apply} of ${rows.length} checks apply</code>`,
+    `<code>${STING} ${plural(stings.length, "sting", "stings")}</code>&nbsp; <code>${POLISH} ${polish} polish</code>&nbsp; <code>${apply} of ${plural(rows.length, "check", "checks")} ${apply === 1 ? "applies" : "apply"}</code>`,
     "",
   )
 
@@ -249,8 +282,12 @@ const runLog = (runUrl: string) => {
 
 const notice = (headline: string) => `${FAILED_START}\n> [!WARNING]\n> ${headline}\n${FAILED_END}\n`
 
-/** The review a body holds without its marker and failure notice, or "" if it holds none. */
-const previousReview = (body: string) => {
+/**
+ * The review a body holds without its marker and failure notice, or "" if it holds none.
+ * A comment edited in GitHub's web UI comes back with CRLF line endings.
+ */
+const previousReview = (stored: string) => {
+  const body = stored.replaceAll("\r\n", "\n")
   if (!body.startsWith(`${MARKER}\n`)) return ""
   let rest = body.slice(MARKER.length + 1)
   if (rest.startsWith(`${FAILED_START}\n`)) {

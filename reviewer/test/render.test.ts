@@ -74,6 +74,12 @@ test("a body without the marker is not treated as a review", () => {
 })
 
 // AI-written.
+test("a review edited in the web UI, with CRLF line endings, is still kept", async () => {
+  const edited = (await golden("review.md")).replaceAll("\n", "\r\n")
+  expect(renderFailure(edited, runUrl)).toBe(await golden("review-failed.md"))
+})
+
+// AI-written.
 test("a run URL that is not http stays out of the link", () => {
   expect(renderFailure(undefined, "javascript:alert(1)")).toContain("The run failed, see the run log.")
   expect(renderFailure(undefined, "https://example.invalid/run/(1)")).toContain("(https://example.invalid/run/%281%29)")
@@ -90,6 +96,39 @@ test("without a P1 finding the headline names the first P2 sting", () => {
 // AI-written.
 test("a headline title that ends in a question mark gets no extra period", () => {
   expect(renderReview(comment(failing("E.", { title: "Does the Summary match?" })))).toContain("**Changes requested.** Does the Summary match?\n")
+})
+
+// AI-written.
+test("a headline title cut at the limit ends in the ellipsis, without a period", () => {
+  const body = renderReview(comment(failing("E.", { title: "x".repeat(2 * FIELD_LIMIT) })))
+  expect(body).toMatch(/^> \*\*Changes requested\.\*\* x+…$/m)
+})
+
+/** Every answer passes, except the given ones. */
+const only = (changes: Readonly<Record<string, CriterionResult>>) =>
+  decodeResults(cleanReport.criteria).map((r) => changes[r.id] ?? r)
+
+// AI-written.
+test("a count of one reads as singular", () => {
+  const sting = renderReview(comment(only({ summary_filled: { id: "summary_filled", status: "fail", title: "T", evidence: "E.", fix: "F." } })))
+  expect(sting).toContain("<code>⬢ 1 sting</code>")
+  const polish = renderReview(comment(only({ problem_impact: { id: "problem_impact", status: "fail", title: "T", evidence: "E.", fix: "F." } })))
+  expect(polish).toContain("> **Ready for human review.** 1 polish suggestion below.\n")
+  const na = Object.fromEntries(criteria.parts.flatMap((part) => part.points.slice(part.id === "problem" ? 1 : 0)).map((point) => [point.id, { id: point.id, status: "n/a" as const, evidence: "N/A." }]))
+  const one = renderReview(comment(only(na)))
+  expect(one).toContain("> **Ready for human review.** The 1 check that applies is met.\n")
+  expect(one).toContain("<code>1 of 12 checks applies</code>")
+})
+
+// AI-written.
+test("a check label with a line break stays on one table row", () => {
+  const multiline = Schema.decodeUnknownSync(Criteria)({
+    parts: criteria.parts.map((part) => ({
+      ...part,
+      points: part.points.map((point) => (point.id === "problem_stated" ? { ...point, label: "States what is missing\nand why it matters" } : point)),
+    })),
+  })
+  expect(renderReview(comment(sample, { criteria: multiline }))).toContain("| Problem | States what is missing and why it matters |")
 })
 
 // AI-written.
@@ -135,6 +174,31 @@ test("line breaks in all three fields become spaces, so the blockquote holds", (
 })
 
 // AI-written.
+test("a bare URL GitHub links passes through unescaped", () => {
+  for (const [evidence, shown] of [
+    ["See https://example.invalid/file_name?x=1&y=2.", "> See https://example.invalid/file_name?x=1&y=2."],
+    ["(www.example.invalid/a_b) and _https://example.invalid/x_", "> (www.example.invalid/a_b) and \\_https://example.invalid/x_"],
+    ["See https://example.invalid/p_(q)_r)", "> See https://example.invalid/p_(q)_r)"],
+    ["Mail https://example.invalid/@octocat now", "> Mail https://example.invalid/@octocat now"],
+  ]) {
+    expect(evidenceLine(renderReview(comment(failing(evidence ?? ""))))).toBe(shown ?? "")
+  }
+})
+
+// AI-written.
+test("text GitHub won't link as a URL stays escaped", () => {
+  for (const [evidence, shown] of [
+    ["xhttps://example.invalid/a_b", "> xhttps://example.invalid/a\\_b"],
+    ["-www.example.invalid/*y*", "> \\-www.example.invalid/\\*y\\*"],
+    ["[x](https://evil.invalid)", "> \\[x\\](https://evil.invalid)"],
+    ["https://[x](https://evil.invalid)", "> https://\\[x\\](https://evil.invalid)"],
+    ["https://a_b.invalid/[x](https://evil.invalid)", "> https://a\\_b.invalid/\\[x\\](https://evil.invalid)"],
+  ]) {
+    expect(evidenceLine(renderReview(comment(failing(evidence ?? ""))))).toBe(shown ?? "")
+  }
+})
+
+// AI-written.
 test("an unclosed backtick is escaped instead of opening a code span", () => {
   expect(evidenceLine(renderReview(comment(failing("a ` b"))))).toBe("> a \\` b")
 })
@@ -171,7 +235,12 @@ test("an oversized review drops sections, says so and leaves room for a failure 
   const parts = Array.from({ length: 8 }, (_, p) => ({
     id: `part_${p}`,
     title: `Part ${p}`,
-    points: Array.from({ length: 8 }, (_, i) => ({ id: `p${p}_${i}`, label: `Point ${i}`, question: "Q?", priority: "before_merge" as const })),
+    points: Array.from({ length: 8 }, (_, i) => ({
+      id: `p${p}_${i}`,
+      label: `Point ${i}`,
+      question: "Q?",
+      priority: p === 7 ? ("fix_first" as const) : p === 0 ? ("polish" as const) : ("before_merge" as const),
+    })),
   }))
   const big = Schema.decodeUnknownSync(Criteria)({ parts })
   const results = parts.flatMap((part) => part.points.map((point) => ({ id: point.id, status: "fail" as const, title: long, evidence: long, fix: long })))
@@ -179,6 +248,9 @@ test("an oversized review drops sections, says so and leaves room for a failure 
   expect(body.length).toBeLessThanOrEqual(COMMENT_LIMIT - 1_000)
   expect(body).toContain("Comb left out part of this review to fit GitHub's comment size limit.")
   expect(body).not.toContain("Prompt for your coding agent")
+  // P1 points come last in the criteria, so keeping the first findings means keeping them.
+  expect(body).toContain('alt="P1 Fix first"')
+  expect(body).not.toContain('alt="P3 Polish"')
   expect(body.endsWith("</sub>\n")).toBe(true)
   expect(renderFailure(body, runUrl).length).toBeLessThanOrEqual(COMMENT_LIMIT)
 })

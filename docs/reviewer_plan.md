@@ -53,11 +53,12 @@ Verify result round-trip, rejection of unknown fields, invalid SHAs and budgets,
 
 - Verdict: any failed `fix_first` or `before_merge` point is a sting and gives `[!CAUTION]` "Changes requested." with the title of the first sting by priority, then criteria order. Failed `polish` points alone give `[!NOTE]`, none give `[!TIP]`.
 - Findings: grouped P1 Fix first, P2 Before merge, P3 Polish, each with title, evidence and fix. Then a folded agent prompt with `- {title}: {fix}` per finding, the folded checklist and the footer with head SHA, rules revision and requester.
-- `renderFailure`: a failed run puts a notice on top of the previous review and keeps it. A second failure keeps the review and only the newest run URL. Without a previous review the notice stands alone.
+- `renderFailure`: a failed run puts a notice on top of the previous review and keeps it, also after a web-UI edit turned its line endings into CRLF. A second failure keeps the review and only the newest run URL. Without a previous review the notice stands alone.
+- Counts of one read as singular: `1 sting`, `1 polish suggestion`.
 
-For `title`, `evidence`, `fix` and the requester, keep inline code as the only Markdown. Escape links, images, HTML, emphasis and headings, neutralize mentions and block injected markers, inside inline code too. Flatten line breaks to single spaces. Inside the agent prompt, drop backticks. Limit escaped fields to 1,000 characters and comments including truncation notices to 65,000. Over the limit, leave out the agent prompt, then the checklist, then findings from the lowest priority up.
+For `title`, `evidence`, `fix` and the requester, keep inline code as the only Markdown. Escape links, images, HTML, emphasis and headings, neutralize mentions and block injected markers, inside inline code too. A bare URL that GitHub links by itself passes through unescaped, because an escape inside it ends up in the link. Flatten line breaks to single spaces, also in checklist labels. Inside the agent prompt, drop backticks. Limit escaped fields to 1,000 characters and comments including truncation notices to 65,000. Over the limit, leave out the agent prompt, then the checklist, then findings from the lowest priority up.
 
-`test/render.test.ts`: head `0` × 40, trusted SHA `1` × 40, requester `unknown`. Match `review.md`, `review-ready.md`, `review-clean.md`, `review-failed.md` and `review-failed-first.md` byte-for-byte. Test two failures in a row, a headline without P1, missing answers and oversized or formatted input.
+`test/render.test.ts`: head `0` × 40, trusted SHA `1` × 40, requester `unknown`. Match `review.md`, `review-ready.md`, `review-clean.md`, `review-failed.md` and `review-failed-first.md` byte-for-byte. Test two failures in a row, a headline without P1, counts of one, missing answers, bare URLs and oversized or formatted input.
 
 ## N3a
 
