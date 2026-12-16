@@ -6,7 +6,7 @@ These are expected results. Record the run and comment links, reviewer SHA, revi
 
 | Case | Setup | Expected |
 | --- | --- | --- |
-| First review | `/review` by an admin on a PR | One bot comment with the score, head SHA and rules commit |
+| First review | `/review` by an admin on a PR | One bot comment with the verdict, findings, head SHA and rules commit |
 | Second review | `/review` again after a push | The same comment is updated, no second comment |
 | Near-match command | `/reviewer` and `/review please` | Neither job writes a comment |
 | Unauthorized user | `/review` by a user with read permission | No comment, `result.json` says `unauthorized` |
