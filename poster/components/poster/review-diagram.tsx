@@ -106,8 +106,8 @@ function ReviewJob() {
     <text x="333" y="160" className="major">Repository rules</text>
     <text x="333" y="181">Trusted SHA</text>
     <Sandbox/>
-    <Arrow d="M160 188V204"/>
-    <Arrow d="M390 188V204"/>
+    <Arrow d="M160 188V208"/>
+    <Arrow d="M390 188V208"/>
     <Arrow d="M538 311H563Q575 311 575 299V261Q575 249 587 249H623"/>
     <path transform="translate(638 235) scale(1.2)" d="M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6Z M8 12L11 15L16 9" stroke="currentColor" strokeWidth="1.9"/>
     <text x="652" y="289" textAnchor="middle" className="major">Broker</text>
@@ -133,7 +133,7 @@ function ReviewJob() {
 
 function PublishJob() {
   return <>
-    <Arrow d="M538 421V514"/>
+    <Arrow d="M538 421V518"/>
     <Block x={506} y={533} width={235} height={216} depth={16} kind="publish"/>
     <text x="526" y="567" className="job">Publish job</text>
     <text x="526" y="590">No model credentials</text>
@@ -146,7 +146,7 @@ function PublishJob() {
     <Arrow d="M538 661V688"/>
     <text x="564" y="711" className="major">One comment</text>
     <text x="564" y="732">Post or update</text>
-    <Arrow d="M506 708H479"/>
+    <Arrow d="M506 708H473"/>
   </>
 }
 
@@ -170,7 +170,7 @@ export function ReviewDiagram() {
     <text x="89" y="38" fontWeight="600">Maintainer</text>
     <text x="184" y="39" className="job">/review</text>
     <ReviewJob/>
-    <Arrow d="M160 53V69"/>
+    <Arrow d="M160 53V73"/>
     <PublishJob/>
   </svg>
 }
