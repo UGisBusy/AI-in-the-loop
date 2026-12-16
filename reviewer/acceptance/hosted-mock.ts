@@ -73,7 +73,7 @@ if (import.meta.main) {
     return {
       version: 1, head_sha: request.review.head_sha,
       criteria: request.judge.flatMap(({ points }) => points.map(({ id }) => ({
-        id, status: "pass" as const, explanation: "Synthetic review fixture.", requested_change: "",
+        id, status: "pass" as const, evidence: "Synthetic review fixture.",
       }))),
     }
   }, mode === "fail500")
