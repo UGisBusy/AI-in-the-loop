@@ -125,7 +125,7 @@ function ReviewJob() {
     </g>
     <text x="110" y="411" className="major">report.json</text>
     <Arrow d="M226 405H258"/>
-    <text x="338" y="411" textAnchor="middle" fontWeight="600">Validate &amp; merge</text>
+    <text x="338" y="395" textAnchor="middle" fontWeight="600"><tspan x="338">Validate</tspan><tspan x="338" dy="18">+ script checks</tspan></text>
     <Arrow d="M418 405H450"/>
     <text x="490" y="411" className="major">result.json</text>
   </>
