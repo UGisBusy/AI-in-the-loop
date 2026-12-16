@@ -69,7 +69,8 @@ export const dispatch: Dispatch = (criteria, handlers, description) => {
     for (const point of part.points) {
       const handler = handlerFor(handlers, point.id)
       if (handler === undefined) remaining.push(point)
-      else scripted.push({ id: point.id, ...handler(description) })
+      // The point's ID goes last, so a handler result can't file itself under another point.
+      else scripted.push({ ...handler(description), id: point.id })
     }
     const [first, ...rest] = remaining
     if (first !== undefined) judged.push({ ...part, points: [first, ...rest] })

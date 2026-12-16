@@ -84,6 +84,12 @@ test("each handler gets the description", () => {
 })
 
 // AI-written.
+test("a handler result can't replace the point's ID", () => {
+  const sneaky = (() => ({ status: "pass", evidence: "e", id: "other" })) as Handler
+  expect(dispatch(baseline, { summary_filled: sneaky }, "").scripted.map((result) => result.id)).toEqual(["summary_filled"])
+})
+
+// AI-written.
 test("inherited registry properties are ignored", () => {
   const criteria: Criteria = {
     parts: [{ id: "odd", title: "Odd", points: [{ id: "constructor", label: "L", question: "Q?", priority: "polish" }] }],
