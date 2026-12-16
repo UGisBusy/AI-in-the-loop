@@ -50,7 +50,7 @@ export function CombPoster() {
         <div className="comment-frame">
           <Image src="/review-comment.png" width={416} height={294} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
         </div>
-        <figcaption>A Comb review on a test PR</figcaption>
+        <figcaption>Live CP2 bot finding on a test PR, 15 Dec, in Comb’s design</figcaption>
       </figure>
     </section>
 
