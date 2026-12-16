@@ -31,10 +31,9 @@ function Sandbox() {
     <text x="110" y="250" className="major" fill="var(--background)">gVisor sandbox</text>
     <text x="506" y="250" textAnchor="end" fill="var(--background)">No direct network</text>
     <rect x="78" y="264" width="302" height="86" rx="5" fill="var(--primary)"/>
-    <path d="M94 278l8 8-8 8m12 0h10" stroke="currentColor" strokeWidth="2.4"/>
-    <text x="128" y="292" className="agent">Your repo’s coding agent</text>
-    <text x="128" y="316" fontWeight="600">Claude Code via Herdr</text>
-    <text x="128" y="337" fontSize="14">Codex needs a profile</text>
+    <path d="M94 284l8 8-8 8m12 0h10" stroke="currentColor" strokeWidth="2.4"/>
+    <text x="128" y="299" className="agent">Your repo’s coding agent</text>
+    <text x="128" y="326" fontWeight="600">Claude Code via Herdr</text>
     <Arrow d="M380 290H433" gold/>
     <text x="462" y="330" textAnchor="middle" className="major" fill="var(--background)">Relay</text>
     <path d="M491 290H538M160 350V368" stroke="var(--primary)" strokeWidth="2.4"/>
