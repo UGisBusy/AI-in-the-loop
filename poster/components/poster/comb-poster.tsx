@@ -29,7 +29,7 @@ export function CombPoster() {
       <div>
         <h1>Inside a Comb review</h1>
         <p>Comb runs your repo’s coding agent on a pull request.<br/>
-          <strong>Your instructions set its job.<br/>Ours: catch LinkedIn checks that read button text.</strong>
+          <strong>Your instructions set its job.</strong>
         </p>
       </div>
       <Image className="bee-mark" src="/comb-bee.svg" width={250} height={258} alt="Comb, a stern honeybee with folded arms" unoptimized loading="eager"/>
