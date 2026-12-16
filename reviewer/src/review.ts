@@ -2,7 +2,7 @@ import { chmod, mkdir, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { Effect } from "effect"
 import { handlers } from "./checks.ts"
-import type { ReviewRequest } from "./context.ts"
+import type { EncodeRequest, ReviewRequest } from "./context.ts"
 import type { Criteria } from "./criteria.ts"
 import { commits, diff, fetchPullRequest } from "./facts.ts"
 import { authorize, Forge, type Repository } from "./forge/Forge.ts"
@@ -33,7 +33,7 @@ export type ReviewInput = {
   readonly model: string
   readonly bounds: Bounds & { readonly diffBytes: number }
   readonly reportLimits?: ReportLimits
-  readonly encodeRequest: (request: ReviewRequest) => string
+  readonly encodeRequest: EncodeRequest
   readonly prepareWith: Preparation
   readonly judge: Judge
 }

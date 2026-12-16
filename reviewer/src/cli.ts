@@ -3,6 +3,7 @@ import { Command, Flag } from "effect/cli"
 import { BunRuntime, BunServices } from "@effect/platform-bun"
 import { handlers } from "./checks.ts"
 import { parseConfig } from "./config.ts"
+import type { EncodeRequest } from "./context.ts"
 import type { LoadCriteria } from "./criteria.ts"
 import { layerGitHub } from "./forge/github.ts"
 import { makeJudge } from "./judge.ts"
@@ -11,13 +12,13 @@ import { loadProfile } from "./profile.ts"
 import { publish as publishResult, type Publisher } from "./publish.ts"
 import { serveRelay } from "./relay.ts"
 import { loadContext, replay as replayContext, type Preparation } from "./replay.ts"
-import { review as reviewPullRequest, type ReviewInput } from "./review.ts"
+import { review as reviewPullRequest } from "./review.ts"
 import { doctor as checkRuntime } from "./sandbox.ts"
 import { decodeStrict } from "./schema.ts"
 
 export type Dependencies = Publisher & Preparation & {
   readonly loadCriteria: LoadCriteria
-  readonly encodeRequest: ReviewInput["encodeRequest"]
+  readonly encodeRequest: EncodeRequest
 }
 
 const runFlags = {

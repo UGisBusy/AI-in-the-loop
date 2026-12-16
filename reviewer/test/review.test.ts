@@ -69,7 +69,7 @@ const writing = (report: (request: ReviewRequest) => string | undefined, calls: 
   })
 
 const valid = (request: ReviewRequest) =>
-  JSON.stringify({ version: 1, head_sha: request.review.head_sha, criteria: JUDGED.map((id) => ({ id, status: "pass", explanation: "ok", requested_change: "" })) })
+  JSON.stringify({ version: 1, head_sha: request.review.head_sha, criteria: JUDGED.map((id) => ({ id, status: "pass", evidence: "ok" })) })
 
 const go = (judge: Judge, patch?: Parameters<typeof forge>[0]) => {
   const workDir = join(root, `run-${++n}`)

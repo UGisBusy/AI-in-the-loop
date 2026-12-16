@@ -8,9 +8,12 @@ import { decodeStrict } from "../src/schema.ts"
 export const doubles: Dependencies = {
   descriptionDigest: (body) => createHash("sha256").update(body).digest("hex"),
   dispatch: (criteria, handlers, description) => ({
-    scripted: Object.entries(handlers).map(([id, handler]) => ({ id, ...handler(description) })),
+    scripted: criteria.parts.flatMap((part) => part.points.flatMap(({ id }) => {
+      const handler = Object.hasOwn(handlers, id) ? handlers[id] : undefined
+      return handler ? [{ id, ...handler(description) }] : []
+    })),
     judged: criteria.parts.map((part) => Schema.decodeUnknownSync(Part)({
-      ...part, points: part.points.filter(({ id }) => !(id in handlers)),
+      ...part, points: part.points.filter(({ id }) => !Object.hasOwn(handlers, id)),
     })),
   }),
   buildRequest: (facts, judge, scripted) => ({
