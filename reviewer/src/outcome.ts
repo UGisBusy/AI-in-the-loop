@@ -67,7 +67,12 @@ const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))
 
 export const Usage = Schema.Union([
   Schema.Literal("unknown"),
-  Schema.Struct({ input_tokens: Count, output_tokens: Count }),
+  Schema.Struct({
+    input_tokens: Count,
+    cache_creation_input_tokens: Count,
+    cache_read_input_tokens: Count,
+    output_tokens: Count,
+  }),
 ])
 
 export const Result = Schema.Struct({

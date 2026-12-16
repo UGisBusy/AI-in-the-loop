@@ -28,3 +28,68 @@ jobs:
       - run: bun run check
       - run: bun test
       - run: bun run build
+
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GVISOR_RELEASE: 20261207.3
+      GVISOR_SHA512: 6cad8708a0adcbf4e197749c8e32247f0ece8f9c9871182a96a09f32688aded71b5511fae22e7091d99153d478de6037518b4fffac47f4bd28fa35388914f6b9
+      HERDR_VERSION: v0.9.5
+      HERDR_SHA256: 14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
+      CLIPROXY_VERSION: 8.1.8
+      CLIPROXY_SHA256: 3043da238fe86cd336dc8d30eed727a0ce3e0d30c7f9ee014a50576b2f11c6c8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - name: Build reviewer and agent
+        working-directory: reviewer
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          docker build --quiet --tag prq-agent:local image
+      - name: Install gVisor, Herdr and the inference sidecar
+        working-directory: ${{ runner.temp }}
+        run: |
+          base="https://storage.googleapis.com/gvisor/releases/release/$GVISOR_RELEASE/x86_64"
+          curl -fsSL -o gvisor.tar.bz2 "$base/gvisor.tar.bz2"
+          echo "$GVISOR_SHA512  gvisor.tar.bz2" | sha512sum -c -
+          tar -xjf gvisor.tar.bz2
+          sudo install -m 755 runsc /usr/local/bin/runsc-prq
+          sudo /usr/local/bin/runsc-prq install --runtime runsc-prq -- --host-uds=open
+          sudo systemctl restart docker
+          curl -fsSL -o herdr "https://github.com/ogulcancelik/herdr/releases/download/$HERDR_VERSION/herdr-linux-x86_64"
+          echo "$HERDR_SHA256  herdr" | sha256sum -c -
+          chmod 755 herdr
+          curl -fsSL -o cliproxy.tar.gz "https://github.com/router-for-me/CLIProxyAPI/releases/download/v$CLIPROXY_VERSION/CLIProxyAPI_${CLIPROXY_VERSION}_linux_amd64.tar.gz"
+          echo "$CLIPROXY_SHA256  cliproxy.tar.gz" | sha256sum -c -
+          mkdir -p prq-run/{workspace,candidate,output,sandbox-output}
+          sudo mount -t tmpfs -o "size=16m,uid=$(id -u),gid=$(id -g),mode=0777" tmpfs prq-run/output
+          sudo mount -t tmpfs -o "size=16m,uid=$(id -u),gid=$(id -g),mode=0777" tmpfs prq-run/sandbox-output
+      - name: Check gVisor limits and interruption
+        working-directory: reviewer
+        env:
+          PRQ_TEST_OUTPUT: ${{ runner.temp }}/prq-run/sandbox-output
+        run: |
+          docker pull --quiet busybox:1.37
+          bun test test/sandbox.test.ts
+      - name: Review a fixture through Herdr and the loopback provider
+        working-directory: reviewer
+        env:
+          PRQ_SMOKE: "1"
+          PRQ_CLIPROXY_ARCHIVE: ${{ runner.temp }}/cliproxy.tar.gz
+        run: |
+          dist/prq doctor --output-dir "$RUNNER_TEMP/prq-run/output" --max-output-bytes 16777216
+          bun test test/runtime.test.ts test/sidecar.test.ts
+      - name: Check cleanup
+        if: always()
+        run: |
+          for output in "$RUNNER_TEMP/prq-run/output" "$RUNNER_TEMP/prq-run/sandbox-output"; do
+            if mountpoint -q "$output"; then sudo umount "$output"; fi
+          done
+          test -z "$(docker ps -aq --filter label=prq.review)"
+          ! pgrep -x cli-proxy-api
