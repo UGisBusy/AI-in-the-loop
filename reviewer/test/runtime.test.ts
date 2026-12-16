@@ -13,7 +13,7 @@ const sha = "4".repeat(40)
 const request = Schema.decodeUnknownSync(ReviewRequest, { onExcessProperty: "error" })({
   version: 1, repository: "owner/repo", pr: 1,
   review: { head_sha: sha, trusted_sha: sha, base_sha: sha, merge_base: sha, description_sha256: "a".repeat(64) },
-  title: "Fix the index", description: "The index omits new pages.", commits: [], linked_issues: [], diff: "", omitted: [],
+  title: "Fix the index", description: "The index omits new pages.", commits: [], linked_issues: [], diff_path: "/output/diff.patch", omitted: [],
   judge: criteria.parts.slice(0, 1).map((part) => ({ ...part, points: part.points.slice(0, 1) })),
   scripted: [], candidate_path: "/candidate", report_path: "/output/report.json",
 })
