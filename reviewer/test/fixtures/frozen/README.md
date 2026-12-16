@@ -19,6 +19,6 @@ The nine judged statuses are reconstructed, not recorded. Round 2 of the [C5 pro
 
 ## `expected.json`
 
-**Draft:** Claude Opus 5.5 labeled these on 16 Dec 2026 after reading the CP2 labels and the round-2 answers, so the labels are not independent as the N7 spec requires. sohanksome checks them and then replaces `labeler` with their own name.
+Claude Opus 5.5 labeled these on 16 Dec 2026, and sohanksome checked them the same day. Claude had read the CP2 labels and the round-2 answers before labeling, so the labels are not independent as the N7 spec asks.
 
 Current result: **23 of 24** agree. The one disagreement is #1415 `problem_impact`: the label says fail because the description says the row wrapped but not who that affects, while the reconstructed judge output says pass.
