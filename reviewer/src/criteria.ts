@@ -23,7 +23,17 @@ export const Part = Schema.Struct({
 })
 export type Part = typeof Part.Type
 
-export const Criteria = Schema.Struct({ parts: Schema.NonEmptyArray(Part) })
+const repeatedPoint = (parts: ReadonlyArray<Part>) => {
+  const seen = new Set<string>()
+  return parts.flatMap((part) => part.points).find(({ id }) => seen.size === seen.add(id).size)?.id
+}
+
+export const Criteria = Schema.Struct({ parts: Schema.NonEmptyArray(Part) }).check(
+  Schema.makeFilter(({ parts }) => {
+    const id = repeatedPoint(parts)
+    return id === undefined || `point id ${id} appears more than once`
+  }),
+)
 export type Criteria = typeof Criteria.Type
 
 type Unidentified<T> = T extends unknown ? Omit<T, "id"> : never

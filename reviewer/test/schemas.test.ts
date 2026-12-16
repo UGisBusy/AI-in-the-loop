@@ -5,6 +5,7 @@ import { ReviewRequest } from "../src/context.ts"
 import { encodeResult, Result } from "../src/outcome.ts"
 import { loadProfile, Profile } from "../src/profile.ts"
 import { Report } from "../src/report.ts"
+import { decodeStrict } from "../src/schema.ts"
 import baselineCriteria from "./fixtures/criteria.json"
 import sampleReport from "./fixtures/sample_report.json"
 import templateCriteria from "../templates/criteria.json"
@@ -39,6 +40,14 @@ test("the shipped criteria template decodes and gives every judged point a failu
   const judged = template.parts.flatMap((part) => part.points).filter((point) => !SCRIPTED.has(point.id))
   expect(judged.length).toBeGreaterThan(0)
   expect(judged.filter((point) => !point.fail_if?.length).map((point) => point.id)).toEqual([])
+})
+
+// AI-written.
+test("a point id used twice is rejected with that id", () => {
+  const parts = Schema.decodeUnknownSync(Criteria)(baselineCriteria).parts
+  const repeated = { parts: [...parts, { id: "again", title: "Again", points: [parts[0].points[0]] }] }
+  const error = Effect.runSync(Effect.flip(decodeStrict(Criteria, "criteria")(repeated)))
+  expect(error.message).toContain(`point id ${parts[0].points[0].id} appears more than once`)
 })
 
 // AI-written.
