@@ -34,7 +34,7 @@ function Timeline() {
     </li>
     <li>
       <strong>28 Nov</strong>
-      <p>Two outside testers wanted page-by-page results. The bot<br/>passed verification.</p>
+      <p>Two outside testers wanted page-by-page results that the bot had accepted.</p>
     </li>
     <li>
       <strong>9 Dec</strong>
@@ -58,12 +58,12 @@ export function CombPoster() {
     </header>
 
     <section className="architecture">
-      <p>Comb flags mismatches<br/>before maintainers merge.</p>
+      <p>Maintainers often fix incomplete PRs<br/>themselves. Comb asks first.</p>
       <h2>CP3 design<span>GitHub Actions</span></h2>
       <ReviewDiagram/>
       <figure className="review-comment">
         <div className="comment-frame">
-          <Image src="/review-comment.png" width={416} height={250} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
+          <Image src="/review-comment.png" width={416} height={258} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
         </div>
         <figcaption>Real review of a test PR in the new comment design</figcaption>
       </figure>

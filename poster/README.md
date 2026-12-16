@@ -85,11 +85,11 @@ links become available after the first successful main publication.
 
 ## Before printing
 
-The draft uses the 29/53 baseline from the [README](../README.md#part-3-evaluation-plan-draft)
-and the 88/90 offline CP2 finding from
+The poster uses the 88/90 offline CP2 finding from
 [the interim report](../docs/interim_evaluation.md). The 35/36 consistency result remains available in the report for discussion.
-The illustrated review is adapted from issue #37, not a real output screenshot. No live outcome
-or CP3 prototype results are claimed. Verify the brand, replace team handles
+The comment excerpt is the real review of a [test PR](https://github.com/stickerdaniel/prq-spike/pull/5#issuecomment-7644504283),
+shown in the comment design from [issue #37](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/37#issuecomment-7757515295).
+No live contributor outcome or CP3 prototype results are claimed. Verify the brand, replace team handles
 with the agreed display names, confirm the demonstrated version and update
 the evidence with team-verified results available by printing time.
 See [R5](../docs/cp3_evidence.md#poster-and-presentation).
