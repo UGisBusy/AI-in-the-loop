@@ -40,6 +40,10 @@ in_flight = 4
 deadline_seconds = 900
 ```
 
+## Known limits
+
+The reviewer writes the diff to `/output/diff.patch` next to `request.json`, and the agent reads targeted ranges of it. A diff near 2 MB read page by page exhausts the example budget above. `Read` returns at most 25,000 tokens per call. With `allow_large`, the agent reads more per call and spends context and broker budget on it. `Grep` omits matching lines that are too long to print, such as minified JSON.
+
 ## Live mode
 
 The environment owner sets `PRQ_LIVE_AUTH` as a protected **environment secret** containing one base64-encoded, short-lived Claude OAuth JSON file for CLIProxyAPI 8.1.8. Its fields are `type` (`claude`), `access_token` and `expired` (ISO timestamp beyond the review deadline). Optional fields are `email`, `last_refresh` and an empty `refresh_token`. Keep refresh credentials outside Actions. Set `PRQ_MODE` to `live` for the live fork case.
