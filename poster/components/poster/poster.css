@@ -1,171 +1,149 @@
 .poster-sheet {
   width: 210mm;
   height: 297mm;
-  --margin: 36px;
-  --gutter: 24px;
-  padding-inline: var(--margin);
   background: var(--background);
   color: var(--foreground);
   font: 500 16px/1.3 var(--poster-font);
   font-synthesis: none;
   display: grid;
-  grid-template-rows: 164px 748px 1fr 56px;
+  grid-template-rows: 126px 744px 1fr 53px;
   flex-shrink: 0;
   box-sizing: border-box;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-.poster-header, .poster-footer, .diagram-caption {
+.poster-header, .poster-footer, .review-comment figcaption {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.poster-header {
-  border-bottom: 2px solid;
-}
+
+.poster-header { padding: 6px 36px 0; }
 .poster-header h1 {
   margin-left: -2px;
-  font-size: 57px;
+  font-size: 55px;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
   letter-spacing: -.05em;
 }
-.poster-header h1 span {
-  background: linear-gradient(transparent 72%, var(--primary) 72% 91%, transparent 91%);
-}
 .poster-header p {
-  margin-top: 12px;
-  font-size: 18px;
-  line-height: 24px;
-  letter-spacing: -.012em;
+  margin-top: 8px;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -.032em;
 }
-.bee-mark { width: 115px; flex: none; }
+.bee-mark { width: 115px; }
 
 .architecture {
-  display: grid;
-  grid-template-columns: 1fr 456px;
-  gap: var(--gutter);
-  padding-block: 24px;
-}
-.steps {
-  display: grid;
-  grid-template-rows: 132px 256px 1fr;
-}
-.steps section {
   position: relative;
-  padding-left: 40px;
 }
-.steps section:not(:last-child)::after {
-  content: "";
+.architecture > p, .architecture h2 {
   position: absolute;
-  left: 14px;
-  top: 32px;
-  bottom: 0;
-  border-left: 1px solid #bfbfb8;
+  top: 41px;
+  transform: translateY(-50%);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -.015em;
 }
-.steps h2 {
+.architecture > p { left: 289px; }
+.architecture h2 {
+  right: 36px;
+  text-align: right;
   font-size: 24px;
   font-weight: 800;
-  line-height: 32px;
-  letter-spacing: -.035em;
+  letter-spacing: -.032em;
 }
-.steps h2 span {
-  position: absolute;
-  left: 0;
-  width: 29px;
-  text-align: center;
-  font-size: 17px;
-  color: var(--background);
-  background: var(--foreground);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-.steps p {
-  margin-top: 12px;
-  font-size: 18px;
-  line-height: 24px;
-  letter-spacing: -.012em;
-  text-wrap: balance;
-}
-.poster-sheet b { font-weight: 800; }
-.steps dl { margin-top: 16px; }
-.steps section:last-child dl { margin-top: 24px; }
-.steps dl div {
-  padding-block: 8px;
-  border-top: 1px solid var(--border);
-}
-.steps section:last-child dl div { padding-block: 16px; }
-.steps dt {
-  font-size: 14px;
-  color: var(--muted-foreground);
-  font-weight: 600;
-}
-.steps dd {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -.025em;
-}
-.diagram-caption {
-  height: 32px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--muted-foreground);
-  border-bottom: 1px solid var(--border);
-}
+.architecture h2 span { display: block; font-size: 18px; font-weight: 600; letter-spacing: -.006em; }
 .review-diagram {
-  display: block;
   width: 100%;
-  font-size: 15px;
-  font-weight: 500;
+  height: 100%;
+  font-weight: 600;
   letter-spacing: -.006em;
 }
 .review-diagram text:not([fill]) { fill: currentColor; }
-.review-diagram .label { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
-.review-diagram .major { font-weight: 800; font-size: 21px; letter-spacing: -.025em; }
-.review-comment { margin-top: 4px; }
-.review-comment img {
-  display: block;
+.review-diagram .major { font-weight: 800; font-size: 20px; letter-spacing: -.015em; }
+.review-diagram .job { font-weight: 800; font-size: 24px; letter-spacing: -.032em; }
+.review-diagram .honey { --top: var(--accent); --face: var(--primary); --side: #da9900; }
+.review-diagram .charcoal { --top: #757572; --face: var(--foreground); --side: #44464a; }
+.review-diagram .paper { --top: #f7f4e9; --face: var(--background); --side: #e7e5da; }
+
+.review-comment {
+  position: absolute;
+  left: 36px;
+  top: 456px;
+  width: 416px;
+}
+.comment-frame {
+  position: relative;
+  height: 258px;
+  overflow: hidden;
+  border: 1px solid #d1d9e0;
+  border-radius: 6px;
+  background: var(--card);
+}
+.comment-frame img {
   width: 100%;
   height: auto;
-  outline: 1px solid #c7c9cb;
-  border-radius: 6px;
 }
 .review-comment figcaption {
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--muted-foreground);
+  margin-top: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.01em;
 }
 
+.timeline, .poster-footer {
+  padding-inline: 36px;
+  background: var(--foreground);
+  color: var(--background);
+}
 .timeline {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--gutter);
-  border-top: 2px solid;
-  padding-top: 20px;
-  letter-spacing: -.01em;
+  grid-template-columns: 201px 181px 181px 1fr;
+  padding-top: 18px;
+  letter-spacing: -.006em;
 }
 .timeline strong {
   display: block;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -.015em;
+  color: var(--primary);
 }
-.timeline p {
-  margin-top: 8px;
-  line-height: 20px;
-  text-wrap: pretty;
+.timeline strong::after {
+  content: "";
+  display: block;
+  height: 16px;
+  margin-block: 9px 10px;
+  background: linear-gradient(var(--primary) 0 0) center / 100% 2px no-repeat;
 }
+.timeline li { position: relative; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  width: 14px;
+  height: 16px;
+  background: var(--primary);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.timeline p { padding-right: 9px; }
+.timeline li:last-child p { padding-right: 0; }
 .poster-footer {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -.006em;
-  background: var(--foreground);
-  color: var(--background);
-  margin-inline: calc(-1 * var(--margin));
-  padding-inline: var(--margin);
+  position: relative;
 }
 .poster-footer strong { font-weight: 800; letter-spacing: -.015em; }
+.poster-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 36px auto;
+  border-top: 1px solid #5c5d5e;
+}
 
 .poster-export { width: 210mm; min-height: 297mm; }
 .preview-page { min-height: 100dvh; display: grid; justify-items: center; align-content: start; background: #e9e9e7; padding: 16px; gap: 12px; }

@@ -27,22 +27,22 @@ function BeeMark() {
 }
 
 function Timeline() {
-  return <ol className="timeline" aria-label="Tests and design decisions">
+  return <ol className="timeline" aria-label="Design timeline">
     <li>
-      <strong>28 Nov</strong>
-      <p>Two testers requested results the bot didn’t require.</p>
+      <strong>CP2 / November</strong>
+      <p>Python → Claude API<br/>Key in repo secret<br/>88/90 offline judgments matched our labels.<br/>≈ US$0.31/review</p>
     </li>
     <li>
-      <strong>29 Nov / CP2</strong>
-      <p><b>88/90</b> offline judgments matched our labels.<br/>≈ US$0.31/review</p>
+      <strong>28 Nov</strong>
+      <p>Two outside testers asked for concrete results the bot had not required.</p>
     </li>
     <li>
       <strong>9 Dec</strong>
-      <p>Herdr preserves terminal features.</p>
+      <p>Reuse repo settings.<br/>Herdr for TUI features<br/>CLIProxyAPI for subscriptions</p>
     </li>
     <li>
       <strong>11 Dec</strong>
-      <p>Model credentials stay outside gVisor.</p>
+      <p>gVisor isolates PRs.<br/>TypeScript on Bun<br/>Effect for cleanup</p>
     </li>
   </ol>
 }
@@ -51,44 +51,22 @@ export function CombPoster() {
   return <article className="poster-sheet" aria-label="Comb poster">
     <header className="poster-header">
       <div>
-        <h1>Inside a <span>Comb</span> review</h1>
-        <p>Maintainers fix incomplete pull requests while other PRs wait.<br/>
-          Comb flags descriptions that don’t match the code.</p>
+        <h1>Inside a Comb review</h1>
+        <p>Does the PR description match the code?</p>
       </div>
       <BeeMark/>
     </header>
 
-    <section className="architecture" aria-label="CP3 design">
-      <div className="steps">
-        <section>
-          <h2><span>1</span>Request</h2>
-          <p>A maintainer posts <b>/review</b> on GitHub.</p>
-        </section>
-        <section>
-          <h2><span>2</span>Your coding agent</h2>
-          <p>Comb reuses your repo’s settings and skills.</p>
-          <dl>
-            <div><dt>Included profile</dt><dd>Claude Code</dd></div>
-            <div><dt>Needs a profile</dt><dd>Codex</dd></div>
-          </dl>
-        </section>
-        <section>
-          <h2><span>3</span>Publish job</h2>
-          <p>One comment per PR.</p>
-          <dl>
-            <div><dt>Summary</dt><dd>README edit</dd></div>
-            <div><dt>Diff</dt><dd>New Python file</dd></div>
-          </dl>
-        </section>
-      </div>
-      <div className="example">
-        <div className="diagram-caption">GitHub Actions <span>CP3 design</span></div>
-        <ReviewDiagram/>
-        <figure className="review-comment">
-          <Image src="/review-comment.png" width={416} height={258} alt="Changes requested. Rewrite the summary for demo/feature_d.py or make the README change it describes." unoptimized loading="eager"/>
-          <figcaption>Test PR / Redesigned comment</figcaption>
-        </figure>
-      </div>
+    <section className="architecture">
+      <p>Maintainers fix incomplete PRs while<br/>other PRs wait. Comb asks first.</p>
+      <h2>CP3 design<span>GitHub Actions</span></h2>
+      <ReviewDiagram/>
+      <figure className="review-comment">
+        <div className="comment-frame">
+          <Image src="/review-comment.png" width={416} height={258} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
+        </div>
+        <figcaption>Real review of a test PR in the new comment design</figcaption>
+      </figure>
     </section>
 
     <Timeline/>
