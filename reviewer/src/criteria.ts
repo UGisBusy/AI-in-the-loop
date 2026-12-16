@@ -1,7 +1,6 @@
-import type { Effect } from "effect"
-import { Schema } from "effect"
+import { Effect, Schema } from "effect"
 import type { CriterionResult } from "./outcome.ts"
-import { type DecodeError, NonBlank } from "./schema.ts"
+import { DecodeError, decodeStrict, NonBlank } from "./schema.ts"
 
 export const Priority = Schema.Literals(["fix_first", "before_merge", "polish"])
 export type Priority = typeof Priority.Type
@@ -50,3 +49,30 @@ export type Dispatched = {
 export type LoadCriteria = (json: string) => Effect.Effect<Criteria, DecodeError>
 
 export type Dispatch = (criteria: Criteria, handlers: Handlers, description: string) => Dispatched
+
+export const loadCriteria: LoadCriteria = (json) =>
+  Effect.try({
+    try: (): unknown => JSON.parse(json),
+    catch: (error) => new DecodeError({ what: "criteria", message: String(error) }),
+  }).pipe(Effect.flatMap(decodeStrict(Criteria, "criteria")))
+
+// Only the registry's own properties count, so a point named after an
+// inherited property such as `constructor` stays with the agent.
+const handlerFor = (handlers: Handlers, id: string): Handler | undefined =>
+  Object.hasOwn(handlers, id) ? handlers[id] : undefined
+
+export const dispatch: Dispatch = (criteria, handlers, description) => {
+  const scripted: CriterionResult[] = []
+  const judged: Part[] = []
+  for (const part of criteria.parts) {
+    const remaining: Point[] = []
+    for (const point of part.points) {
+      const handler = handlerFor(handlers, point.id)
+      if (handler === undefined) remaining.push(point)
+      else scripted.push({ id: point.id, ...handler(description) })
+    }
+    const [first, ...rest] = remaining
+    if (first !== undefined) judged.push({ ...part, points: [first, ...rest] })
+  }
+  return { scripted, judged }
+}
