@@ -10,7 +10,7 @@ const principles = [
 
 function Principles() {
   return <section className="principles">
-    <h2>Nitpicking AI PRs tires maintainers out.</h2>
+    <h2>Reviewing the volume of AI PRs wears maintainers down.</h2>
     <ul>
       {principles.map(({ title, text }) => <li key={title}>
         <strong>{title}</strong>
