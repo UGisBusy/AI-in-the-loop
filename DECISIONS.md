@@ -36,7 +36,7 @@
 **Led by:** Daniel Sticker (stickerdaniel)
 
 ## 2026-11-27 — CP2 code steward rotation
-**What:** Daniel Sticker (stickerdaniel) is the code steward on Thu 26 Nov, UG on Fri 27, sohanksome on Sat 28 morning and heyvrann on Sat 28 afternoon. The steward reviews and merges the PRs that are ready during the slot, never their own.\
+**What:** I (stickerdaniel) am the code steward on Thu 26 Nov, UG on Fri 27, sohanksome on Sat 28 morning and heyvrann on Sat 28 afternoon. The steward reviews and merges the PRs that are ready during the slot, never their own.\
 **Why:** The whole team planned it beforehand. For CP2, each of us needs a steward turn recorded in `DECISIONS.md`, and if we merge as we go, merge day stays small.\
 **Alternative rejected:** Merging everything on merge day.\
 **Led by:** Daniel Sticker (stickerdaniel), proposed in the CP2 plan ([#16](https://github.com/sohanksome/AI-in-the-loop-lab-3/pull/16))
@@ -125,7 +125,26 @@
 
 ## 2026-12-13: Which review steps need an agent?
 
-**What:** We kept the three checks we can answer from the description in code. For questions like “Does the summary match the change?”, we chose a coding agent that can follow a reference from the diff to a file it needs. Daniel presented this split at the Google Meet after trying it in a prototype.\
+**What:** We kept the three checks we can answer from the description in code. For questions like “Does the summary match the change?”, we chose a coding agent that can follow a reference from the diff to a file it needs. I presented this split at the Google Meet after trying it in a prototype.\
 **Why:** [Week 13](https://csic30216-fall26.denniswang.net/calendar/) asked when an agent is the right tool. In CP2 we chose the context before we knew what the reviewer would need. In [ten reviews](docs/interim_evaluation.md#cost-what-does-a-review-cost), input accounted for 93% of the cost. We want to check a claim against the relevant code without sending every changed file up front. We still need to measure total usage across all turns.\
 **Alternative rejected:** Lowering the Python script’s context cap alone. A smaller prompt can still include a large unrelated file and miss an unchanged caller. We keep the Python bot available while we test the new reviewer.\
+**Led by:** Daniel
+
+## 2026-12-15 — CI signs in with a Claude subscription through CLIProxyAPI
+
+**What:** In the review job, CLIProxyAPI 8.1.8 reads a Claude OAuth file from a short-lived environment secret. The file stays in a private directory under `$RUNNER_TEMP` for one job, and the publish job never gets it. We delete the secret after each test round.\
+**Why:** This applies the 9 Dec decision to the hosted runner. In one [live run](https://github.com/stickerdaniel/prq-spike/actions/runs/49493843343) in our spike repo, a [real review](https://github.com/stickerdaniel/prq-spike/pull/5#issuecomment-7644504283) with 2,379 output tokens reached the PR, and the logs contain no token.\
+**Alternative rejected:** `claude setup-token`, a Claude Code login that gives up the separation of agent and model from 9 Dec. A project API key, which bills per token (about 0.31 USD per review for the CP2 bot).\
+**Led by:** Daniel
+
+## 2026-12-16 — The new reviewer is our prototype
+**What:** We submit the new reviewer. N2 (heyvrann) and N4 (UGisBusy) are still missing, so the cut check moves to 18 Dec.\
+**Why:** It is the only prototype with a [live model review](https://github.com/stickerdaniel/prq-spike/pull/5#issuecomment-7644504283). The Python bot would need a paid API key.\
+**Alternative rejected:** The Python bot.\
+**Led by:** Daniel
+
+## 2026-12-16 — No score in Comb's comment
+**What:** I dropped the 0 to 100 score. Findings are grouped as P1 Fix first, P2 Before merge and P3 Polish, each with evidence and a fix ([design in #37](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/37#issuecomment-7757515295)).\
+**Why:** The score came from the CP2 bot and invites edits for points.\
+**Alternative rejected:** Porting the CP2 score and layout.\
 **Led by:** Daniel
