@@ -129,3 +129,9 @@
 **Why:** [Week 13](https://csic30216-fall26.denniswang.net/calendar/) asked when an agent is the right tool. In CP2 we chose the context before we knew what the reviewer would need. In [ten reviews](docs/interim_evaluation.md#cost-what-does-a-review-cost), input accounted for 93% of the cost. We want to check a claim against the relevant code without sending every changed file up front. We still need to measure total usage across all turns.\
 **Alternative rejected:** Lowering the Python script’s context cap alone. A smaller prompt can still include a large unrelated file and miss an unchanged caller. We keep the Python bot available while we test the new reviewer.\
 **Led by:** Daniel
+
+## 2026-12-16: Use private linkedin-mcp-server clone for user sessions
+**What:** The E2 user sessions run in a private copy of linkedin-mcp-server. The two tasks are real PRs from that project, [#1561](https://github.com/stickerdaniel/linkedin-mcp-server/pull/1561) (`search_people` pagination) and [#1530](https://github.com/stickerdaniel/linkedin-mcp-server/pull/1530) (`max_scrolls` for `get_feed`), each opened with a faulty draft description. See [docs/outcome_sessions.md](docs/outcome_sessions.md).\
+**Why:** linkedin-mcp-server is the project the bot is built for, so the sessions test the bot on the PRs it will really review. The copy is private, so the test PRs stay off the real project and only the team sees the participants' GitHub usernames.\
+**Alternative rejected:** A tiny standalone demo repository (Wordstats-demo, a one-file Python script). It is easier for participants to understand, but the results would only show how the bot does on a toy project.\
+**Led by:** Daniel
