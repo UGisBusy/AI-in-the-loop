@@ -38,10 +38,10 @@ const github = Bun.serve({
 })
 afterAll(() => github.stop(true))
 
-const publish = async (resultPath: string) => {
+const publish = async (resultPath: string, criteriaPath = "test/fixtures/criteria.json") => {
   const child = Bun.spawn(
     ["bun", "test/commands.ts", "publish", "--repo", "owner/repo", "--pr", "7", "--trigger-comment", "900", "--trusted-sha", "1".repeat(40),
-      "--run-id", "55", "--run-attempt", "1", "--result", resultPath, "--criteria", "test/fixtures/criteria.json", "--run-url", "https://ci.example/run/55"],
+      "--run-id", "55", "--run-attempt", "1", "--result", resultPath, "--criteria", criteriaPath, "--run-url", "https://ci.example/run/55"],
     { cwd: `${import.meta.dir}/..`, env: { ...process.env, GITHUB_TOKEN: "test-token", GITHUB_API_URL: `http://127.0.0.1:${github.port}` }, stdout: "pipe", stderr: "pipe" },
   )
   const [stdout] = await Promise.all([new Response(child.stdout).text(), child.exited])
@@ -56,6 +56,15 @@ test("publish without a result posts the failure note through the GitHub API", a
   expect(JSON.parse(out)).toMatchObject({ action: "created", kind: "failure" })
   expect(writes).toHaveLength(1)
   expect(writes[0]!.path).toBe("/repos/owner/repo/issues/7/comments")
+  expect(JSON.parse(writes[0]!.body).body).toContain("https://ci.example/run/55")
+})
+
+// AI-written.
+test("publish with unreadable criteria still posts the failure note", async () => {
+  writes.length = 0
+  permission = "write"
+  const out = await publish("/nonexistent/result.json", "/nonexistent/criteria.json")
+  expect(JSON.parse(out)).toEqual({ action: "created", kind: "failure", reason: "criteria unreadable" })
   expect(JSON.parse(writes[0]!.body).body).toContain("https://ci.example/run/55")
 })
 

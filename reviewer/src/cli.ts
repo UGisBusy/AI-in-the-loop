@@ -58,7 +58,7 @@ const publish = (dependencies?: Dependencies) => Command.make(
         run_id: flags.runId,
         run_attempt: flags.runAttempt,
       })
-      const criteria = yield* dependencies.loadCriteria(yield* Effect.promise(() => Bun.file(flags.criteria).text()))
+      const criteria = yield* Effect.tryPromise(() => Bun.file(flags.criteria).text()).pipe(Effect.flatMap(dependencies.loadCriteria), Effect.option)
       const result = yield* Effect.promise(() => Bun.file(flags.result).text().catch(() => undefined))
       const published = yield* publishResult({ repo: { owner, name }, run, result, criteria, runUrl: flags.runUrl, botLogin: flags.botLogin }, dependencies).pipe(
         Effect.provide(layerGitHub({ token: Redacted.value(token), apiBase })),

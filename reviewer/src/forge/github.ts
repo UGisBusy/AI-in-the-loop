@@ -19,7 +19,7 @@ const CommentJson = Schema.Struct({
 })
 
 const PermissionJson = Schema.Struct({
-  permission: Schema.Literals(["admin", "maintain", "write", "triage", "read", "none"]),
+  permission: Schema.Literals(["admin", "write", "read", "none"]),
 })
 
 const MAX_PAGES = 50

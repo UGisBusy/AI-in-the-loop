@@ -75,11 +75,10 @@ const asked = (over: Partial<CommentWithPermission>): CommentWithPermission => (
 test("only an exact command from a writer on this pull request authorizes a review", () => {
   expect(authorize(asked({}), 1415)).toBe(true)
   expect(authorize(asked({ body: "  /review  \nplease" }), 1415)).toBe(true)
-  expect(authorize(asked({ permission: "maintain" }), 1415)).toBe(true)
+  expect(authorize(asked({ permission: "admin" }), 1415)).toBe(true)
   expect(authorize(asked({ body: "/reviewer" }), 1415)).toBe(false)
   expect(authorize(asked({ body: "/review now" }), 1415)).toBe(false)
   expect(authorize(asked({ body: "please /review" }), 1415)).toBe(false)
-  expect(authorize(asked({ permission: "triage" }), 1415)).toBe(false)
   expect(authorize(asked({ permission: "read" }), 1415)).toBe(false)
   expect(authorize(asked({ issueNumber: 1416 }), 1415)).toBe(false)
   expect(authorize(asked({ authorIsBot: true }), 1415)).toBe(false)

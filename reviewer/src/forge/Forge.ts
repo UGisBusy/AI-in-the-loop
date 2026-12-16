@@ -11,7 +11,7 @@ export class ForgeError extends Data.TaggedError("ForgeError")<{
   }
 }
 
-export type Permission = "admin" | "maintain" | "write" | "triage" | "read" | "none"
+export type Permission = "admin" | "write" | "read" | "none"
 
 export type PullRequest = {
   readonly number: number
@@ -53,4 +53,4 @@ export const authorize = (comment: CommentWithPermission, pr: number) =>
   comment.issueNumber === pr &&
   !comment.authorIsBot &&
   comment.body.split(/\r?\n/, 1)[0]?.trim() === COMMAND &&
-  (comment.permission === "admin" || comment.permission === "maintain" || comment.permission === "write")
+  (comment.permission === "admin" || comment.permission === "write")

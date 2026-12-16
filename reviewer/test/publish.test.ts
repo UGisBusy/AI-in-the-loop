@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { Effect, Layer, Schema } from "effect"
+import { Effect, Layer, Option, Schema } from "effect"
 import { doubles } from "./doubles.ts"
 import { Criteria } from "../src/criteria.ts"
 import { type Comment, type CommentWithPermission, Forge, type PullRequest } from "../src/forge/Forge.ts"
@@ -63,7 +63,7 @@ const forge = (w: World) =>
   })
 
 const send = (w: World, json: string | undefined, runUrl: string, publisher: Publisher = doubles) =>
-  Effect.runPromise(publish({ repo, run, result: json, criteria, runUrl, botLogin: BOT }, publisher).pipe(Effect.provide(forge(w))))
+  Effect.runPromise(publish({ repo, run, result: json, criteria: Option.some(criteria), runUrl, botLogin: BOT }, publisher).pipe(Effect.provide(forge(w))))
 
 const go = (w: World, ...args: [json?: string | undefined]) =>
   send(w, args.length === 0 ? JSON.stringify(result()) : args[0], "https://ci.example/run/55")
@@ -118,6 +118,13 @@ test("a head that moved while the snapshot was taken discards the result", async
   const stale = result({ review: null, outcome: { _tag: "infrastructure", reason: "stale_head", detail: "head moved" } })
   expect(await go(w, JSON.stringify(stale))).toEqual({ action: "discarded", reason: "head_changed" })
   expect(w.writes).toEqual([])
+})
+
+// AI-written.
+test("with two marker comments, the newest one gets the review", async () => {
+  const w = world({ comments: [{ ...botComment(`${MARKER}\nOld review`), id: "501" }, { ...botComment(`${MARKER}\nNew review`), id: "502" }] })
+  await go(w)
+  expect(w.writes).toEqual(["update 502"])
 })
 
 // AI-written.

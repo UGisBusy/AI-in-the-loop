@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import type { DescriptionDigest } from "./context.ts"
 import type { Criteria } from "./criteria.ts"
 import { authorize, type Comment, Forge, type Repository } from "./forge/Forge.ts"
@@ -16,7 +16,7 @@ export type PublishInput = {
   readonly repo: Repository
   readonly run: RunIdentity
   readonly result: string | undefined
-  readonly criteria: Criteria
+  readonly criteria: Option.Option<Criteria>
   readonly runUrl: string
   readonly botLogin: string
 }
@@ -52,7 +52,7 @@ export const publish = (input: PublishInput, { descriptionDigest, renderFailure,
     const trigger = yield* forge.comment(repo, run.trigger_comment_id)
     if (trigger.id !== run.trigger_comment_id || !authorize(trigger, run.pr) || run.repository !== [repo.owner, repo.name].join("/")) return { action: "skipped", reason: "unauthorized" } satisfies Published
 
-    const ours = (yield* forge.comments(repo, run.pr)).find(
+    const ours = (yield* forge.comments(repo, run.pr)).findLast(
       (comment: Comment) => comment.authorIsBot && comment.issueNumber === run.pr && comment.author === input.botLogin && comment.body.startsWith(MARKER),
     )
     const write = (body: string, kind: "review" | "failure", reason: string) =>
@@ -60,6 +60,8 @@ export const publish = (input: PublishInput, { descriptionDigest, renderFailure,
         Effect.as({ action: ours ? "updated" : "created", kind, reason } satisfies Published),
       )
     const failure = (reason: string) => write(renderFailure(ours?.body, input.runUrl), "failure", reason)
+    if (Option.isNone(input.criteria)) return yield* failure("criteria unreadable")
+    const criteria = input.criteria.value
 
     const read = yield* Effect.result(readResult(input.result, run))
     if (read._tag === "Failure") return yield* failure(read.failure)
@@ -77,12 +79,12 @@ export const publish = (input: PublishInput, { descriptionDigest, renderFailure,
     }
 
     if (result.outcome._tag === "infrastructure") return yield* failure(result.outcome.reason)
-    const expected = input.criteria.parts.flatMap((part) => part.points.map((point) => point.id)).sort()
+    const expected = criteria.parts.flatMap((part) => part.points.map((point) => point.id)).sort()
     const got = result.outcome.criteria.map((criterion) => criterion.id).sort()
     if (expected.length !== got.length || expected.some((id, i) => got[i] !== id)) return yield* failure("result does not answer the criteria")
 
     const body = renderReview({
-      criteria: input.criteria,
+      criteria,
       results: result.outcome.criteria,
       headSha: result.review.head_sha,
       trustedSha: result.review.trusted_sha,
