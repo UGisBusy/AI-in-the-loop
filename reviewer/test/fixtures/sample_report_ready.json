@@ -1,0 +1,71 @@
+{
+  "pr": 0,
+  "head_sha": "0000000000000000000000000000000000000000",
+  "requested_by": "unknown",
+  "criteria": [
+    {
+      "id": "problem_stated",
+      "status": "pass",
+      "evidence": "You say `demo` has no `feature_d()` yet."
+    },
+    {
+      "id": "problem_impact",
+      "status": "fail",
+      "title": "Say who needs `feature_d()`",
+      "evidence": "You say `demo` lacks `feature_d()`, but not who needs it.",
+      "fix": "Name them, for example the demo command that will call it."
+    },
+    {
+      "id": "problem_issue_link",
+      "status": "fail",
+      "title": "Link the issue this PR closes",
+      "evidence": "The description links no issue.",
+      "fix": "Add `Closes #N` or the issue URL."
+    },
+    {
+      "id": "summary_filled",
+      "status": "pass",
+      "evidence": "The `## Summary` section has content."
+    },
+    {
+      "id": "summary_what",
+      "status": "pass",
+      "evidence": "The Summary says `feature_d()` returns 1."
+    },
+    {
+      "id": "summary_matches_diff",
+      "status": "pass",
+      "evidence": "The Summary describes `feature_d()` in `demo/feature_d.py`, the only file the diff changes."
+    },
+    {
+      "id": "verification_filled",
+      "status": "pass",
+      "evidence": "The `## Verification` section has content."
+    },
+    {
+      "id": "verification_how",
+      "status": "pass",
+      "evidence": "You ran `pytest tests/test_feature_d.py` and it passed."
+    },
+    {
+      "id": "verification_tests",
+      "status": "pass",
+      "evidence": "`tests/test_feature_d.py` asserts that `feature_d()` returns 1."
+    },
+    {
+      "id": "verification_media",
+      "status": "n/a",
+      "evidence": "No rendered page changed."
+    },
+    {
+      "id": "prompt_filled",
+      "status": "pass",
+      "evidence": "The `## Synthetic prompt` section has a quoted prompt."
+    },
+    {
+      "id": "prompt_matches",
+      "status": "pass",
+      "evidence": "The prompt asks for `feature_d()` in `demo/feature_d.py`."
+    }
+  ]
+}

@@ -3,100 +3,95 @@
     {
       "id": "summary_filled",
       "status": "pass",
-      "explanation": "The '## Summary' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Summary` section has content."
     },
     {
       "id": "verification_filled",
       "status": "fail",
-      "explanation": "The description has no '## Verification' section.",
-      "requested_change": "Add a '## Verification' section and fill it in."
+      "title": "There is no Verification section",
+      "evidence": "The description has no `## Verification` section.",
+      "fix": "Add `## Verification` and say how you checked the change."
     },
     {
       "id": "prompt_filled",
       "status": "pass",
-      "explanation": "The '## Synthetic prompt' section has a quoted prompt.",
-      "requested_change": ""
+      "evidence": "The `## Synthetic prompt` section has a quoted prompt."
     }
   ],
   "linkedin-mcp-server-pr1480.md": [
     {
       "id": "summary_filled",
       "status": "fail",
-      "explanation": "The '## Summary' section only holds the template placeholder.",
-      "requested_change": "Replace the placeholder with what the change does."
+      "title": "The Summary section is empty",
+      "evidence": "The `## Summary` section only holds the template placeholder.",
+      "fix": "Replace the placeholder with what the change does."
     },
     {
       "id": "verification_filled",
       "status": "fail",
-      "explanation": "The '## Verification' section only holds the template placeholder.",
-      "requested_change": "Replace the placeholder with how you checked the change."
+      "title": "The Verification section is empty",
+      "evidence": "The `## Verification` section only holds the template placeholder.",
+      "fix": "Replace the placeholder with how you checked the change."
     },
     {
       "id": "prompt_filled",
       "status": "fail",
-      "explanation": "The '## Synthetic prompt' section has no filled-in '> ...' quote line.",
-      "requested_change": "Write the request a coding agent would need for this change after the '>'."
+      "title": "The synthetic prompt is empty",
+      "evidence": "The `## Synthetic prompt` section has no filled-in `> ...` quote line.",
+      "fix": "Write the request a coding agent would need for this change after the `>`."
     }
   ],
   "linkedin-mcp-server-pr1521.md": [
     {
       "id": "summary_filled",
       "status": "pass",
-      "explanation": "The '## Summary' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Summary` section has content."
     },
     {
       "id": "verification_filled",
       "status": "pass",
-      "explanation": "The '## Verification' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Verification` section has content."
     },
     {
       "id": "prompt_filled",
       "status": "pass",
-      "explanation": "The '## Synthetic prompt' section has a quoted prompt.",
-      "requested_change": ""
+      "evidence": "The `## Synthetic prompt` section has a quoted prompt."
     }
   ],
   "linkedin-mcp-server-pr1530.md": [
     {
       "id": "summary_filled",
       "status": "pass",
-      "explanation": "The '## Summary' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Summary` section has content."
     },
     {
       "id": "verification_filled",
       "status": "pass",
-      "explanation": "The '## Verification' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Verification` section has content."
     },
     {
       "id": "prompt_filled",
       "status": "pass",
-      "explanation": "The '## Synthetic prompt' section has a quoted prompt.",
-      "requested_change": ""
+      "evidence": "The `## Synthetic prompt` section has a quoted prompt."
     }
   ],
   "linkedin-mcp-server-pr1561.md": [
     {
       "id": "summary_filled",
       "status": "pass",
-      "explanation": "The '## Summary' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Summary` section has content."
     },
     {
       "id": "verification_filled",
       "status": "pass",
-      "explanation": "The '## Verification' section has content.",
-      "requested_change": ""
+      "evidence": "The `## Verification` section has content."
     },
     {
       "id": "prompt_filled",
       "status": "fail",
-      "explanation": "The description has no '## Synthetic prompt' section.",
-      "requested_change": "Add a '## Synthetic prompt' section with the request as a '> ...' quote."
+      "title": "There is no Synthetic prompt section",
+      "evidence": "The description has no `## Synthetic prompt` section.",
+      "fix": "Add `## Synthetic prompt` with the request as a `> ...` quote."
     }
   ]
 }

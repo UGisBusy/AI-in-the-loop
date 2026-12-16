@@ -6,74 +6,74 @@
     {
       "id": "problem_stated",
       "status": "pass",
-      "explanation": "Says a second login fails while the first one holds the browser.",
-      "requested_change": ""
+      "evidence": "You say the `get_session_status` row wraps in the README tool table."
     },
     {
       "id": "problem_impact",
       "status": "fail",
-      "explanation": "Doesn't say who runs into this or when.",
-      "requested_change": "Add one sentence on who hits it, for example users running two MCP clients at once."
+      "title": "Say who runs into the wrapped row",
+      "evidence": "You say the row wrapped, but not who runs into it.",
+      "fix": "Name them, for example README readers scanning the tool table."
     },
     {
       "id": "problem_issue_link",
       "status": "fail",
-      "explanation": "No issue is linked.",
-      "requested_change": "Link the issue this PR belongs to, for example `Closes #123`."
+      "title": "Link the issue this PR closes",
+      "evidence": "The description links no issue.",
+      "fix": "Add `Closes #N` or the issue URL."
     },
     {
       "id": "summary_filled",
       "status": "pass",
-      "explanation": "",
-      "requested_change": ""
+      "evidence": "The `## Summary` section has content."
     },
     {
       "id": "summary_what",
       "status": "pass",
-      "explanation": "Explains that each login now runs in its own directory.",
-      "requested_change": ""
+      "evidence": "The Summary says the `get_session_status` description gets shorter."
     },
     {
       "id": "summary_matches_diff",
       "status": "fail",
-      "explanation": "The diff also changes the retry timeout in `browser.py`, which the Summary doesn't mention.",
-      "requested_change": "Mention the timeout change, or move it into its own PR."
+      "title": "The Summary describes a different change",
+      "evidence": "It talks about a README edit, but the diff only adds `feature_d()` in `demo/feature_d.py`.",
+      "fix": "Rewrite the Summary for `demo/feature_d.py`, or make the README change it describes."
     },
     {
       "id": "verification_filled",
-      "status": "pass",
-      "explanation": "",
-      "requested_change": ""
+      "status": "fail",
+      "title": "There is no Verification section",
+      "evidence": "The description has no `## Verification` section.",
+      "fix": "Add `## Verification` and say how you checked the change."
     },
     {
       "id": "verification_how",
-      "status": "pass",
-      "explanation": "Lists the pytest and pre-commit runs.",
-      "requested_change": ""
+      "status": "n/a",
+      "evidence": "There is no Verification section. The script check `verification_filled` reports that."
     },
     {
       "id": "verification_tests",
       "status": "fail",
-      "explanation": "The new `None` branch in `parse_profile()` has no test.",
-      "requested_change": "Add a test for it in `tests/linkedin/test_person.py`."
+      "title": "No test covers `feature_d()`",
+      "evidence": "The diff adds `feature_d()` in `demo/feature_d.py` but no test file.",
+      "fix": "Add a test that calls `feature_d()` and asserts that it returns 1."
     },
     {
       "id": "verification_media",
       "status": "n/a",
-      "explanation": "No rendered page changed.",
-      "requested_change": ""
+      "evidence": "No rendered page changed."
     },
     {
       "id": "prompt_filled",
       "status": "pass",
-      "explanation": "",
-      "requested_change": ""
+      "evidence": "The `## Synthetic prompt` section has a quoted prompt."
     },
     {
       "id": "prompt_matches",
-      "status": "pass",
-      "explanation": "The prompt asks for the change the PR makes.",
-      "requested_change": ""
+      "status": "fail",
+      "title": "The prompt asks for a different change",
+      "evidence": "It asks to shorten the `get_session_status` description in the README.",
+      "fix": "Ask for `feature_d()` in `demo/feature_d.py` instead."
     }
   ]
 }
