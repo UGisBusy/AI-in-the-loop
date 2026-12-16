@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { PositiveInt, Sha } from "./schema.ts"
+import { NonBlank, PositiveInt, Sha, SingleLine } from "./schema.ts"
 
 export const ReviewIdentity = Schema.Struct({
   trusted_sha: Sha,
@@ -37,15 +37,22 @@ export const InfrastructureReason = Schema.Literals([
 ])
 export type InfrastructureReason = typeof InfrastructureReason.Type
 
-export const Status = Schema.Literals(["pass", "fail", "n/a"])
-export type Status = typeof Status.Type
-
-export const CriterionResult = Schema.Struct({
+export const Failed = Schema.Struct({
   id: Schema.NonEmptyString,
-  status: Status,
-  explanation: Schema.String,
-  requested_change: Schema.String,
+  status: Schema.Literal("fail"),
+  title: SingleLine,
+  evidence: NonBlank,
+  fix: NonBlank,
 })
+export type Failed = typeof Failed.Type
+
+export const Other = Schema.Struct({
+  id: Schema.NonEmptyString,
+  status: Schema.Literals(["pass", "n/a"]),
+  evidence: NonBlank,
+})
+
+export const CriterionResult = Schema.Union([Failed, Other])
 export type CriterionResult = typeof CriterionResult.Type
 
 export const Reviewed = Schema.TaggedStruct("reviewed", { criteria: Schema.Array(CriterionResult) })

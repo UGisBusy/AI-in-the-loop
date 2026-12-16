@@ -1,23 +1,24 @@
 import type { Effect } from "effect"
 import { Schema } from "effect"
 import type { CriterionResult } from "./outcome.ts"
-import type { DecodeError } from "./schema.ts"
+import { type DecodeError, NonBlank } from "./schema.ts"
 
-const Text = Schema.String.check(Schema.isPattern(/\S/))
+export const Priority = Schema.Literals(["fix_first", "before_merge", "polish"])
+export type Priority = typeof Priority.Type
 
 export const Point = Schema.Struct({
   id: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9_]*$/)),
-  label: Text,
-  check: Schema.Literals(["llm", "script"]),
-  question: Text,
-  fail_if: Schema.optionalKey(Schema.Array(Text)),
-  na_if: Schema.optionalKey(Text),
+  label: NonBlank,
+  question: NonBlank,
+  fail_if: Schema.optionalKey(Schema.Array(NonBlank)),
+  na_if: Schema.optionalKey(NonBlank),
+  priority: Priority,
 })
 export type Point = typeof Point.Type
 
 export const Part = Schema.Struct({
   id: Schema.NonEmptyString,
-  title: Text,
+  title: NonBlank,
   points: Schema.NonEmptyArray(Point),
 })
 export type Part = typeof Part.Type
@@ -25,7 +26,9 @@ export type Part = typeof Part.Type
 export const Criteria = Schema.Struct({ parts: Schema.NonEmptyArray(Part) })
 export type Criteria = typeof Criteria.Type
 
-export type Handler = (description: string) => Omit<CriterionResult, "id">
+type Unidentified<T> = T extends unknown ? Omit<T, "id"> : never
+
+export type Handler = (description: string) => Unidentified<CriterionResult>
 
 export type Handlers = Readonly<Record<string, Handler>>
 

@@ -2,9 +2,9 @@ import type { Criteria } from "./criteria.ts"
 import type { CriterionResult } from "./outcome.ts"
 import type { Sha } from "./schema.ts"
 
-export const MARKER = "<!-- pr-bot-report -->"
-export const FAILED_START = "<!-- pr-bot-failed -->"
-export const FAILED_END = "<!-- /pr-bot-failed -->"
+export const MARKER = "<!-- comb-review -->"
+export const FAILED_START = "<!-- comb-failed -->"
+export const FAILED_END = "<!-- /comb-failed -->"
 
 export type ReviewComment = {
   readonly criteria: Criteria

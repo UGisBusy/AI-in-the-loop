@@ -7,6 +7,7 @@ import { loadProfile, Profile } from "../src/profile.ts"
 import { Report } from "../src/report.ts"
 import baselineCriteria from "./fixtures/criteria.json"
 import sampleReport from "./fixtures/sample_report.json"
+import templateCriteria from "../templates/criteria.json"
 
 const decode = (schema: Schema.ConstraintDecoder<unknown>, input: unknown) =>
   Schema.decodeUnknownExit(schema, { onExcessProperty: "error" })(input)
@@ -20,10 +21,24 @@ test("the baseline criteria file decodes unchanged", () => {
 })
 
 // AI-written.
-test("a point with an unknown check type is rejected", () => {
+test("a point needs one known priority and no check type", () => {
   const [part, ...rest] = Schema.decodeUnknownSync(Criteria)(baselineCriteria).parts
-  const broken = { parts: [{ ...part, points: [{ ...part.points[0], check: "regex" }] }, ...rest] }
-  expect(Exit.isFailure(decode(Criteria, broken))).toBe(true)
+  const withPoint = (point: object) => ({ parts: [{ ...part, points: [point] }, ...rest] })
+  const { priority: _, ...unprioritized } = part.points[0]
+  expect(Exit.isSuccess(decode(Criteria, withPoint(part.points[0])))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint(unprioritized)))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], priority: "urgent" })))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], check: "llm" })))).toBe(true)
+})
+
+const SCRIPTED = new Set(["summary_filled", "verification_filled", "prompt_filled"])
+
+// AI-written.
+test("the shipped criteria template decodes and gives every judged point a failure condition", () => {
+  const template = Schema.decodeUnknownSync(Criteria, { onExcessProperty: "error" })(templateCriteria)
+  const judged = template.parts.flatMap((part) => part.points).filter((point) => !SCRIPTED.has(point.id))
+  expect(judged.length).toBeGreaterThan(0)
+  expect(judged.filter((point) => !point.fail_if?.length).map((point) => point.id)).toEqual([])
 })
 
 // AI-written.
