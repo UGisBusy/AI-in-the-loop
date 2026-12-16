@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "labeler": "Claude Opus 5.5 (AI draft, to be checked by sohanksome)",
+  "labels": [
+    {
+      "id": "problem_stated",
+      "status": "pass"
+    },
+    {
+      "id": "problem_impact",
+      "status": "fail"
+    },
+    {
+      "id": "problem_issue_link",
+      "status": "fail"
+    },
+    {
+      "id": "summary_filled",
+      "status": "pass"
+    },
+    {
+      "id": "summary_what",
+      "status": "pass"
+    },
+    {
+      "id": "summary_matches_diff",
+      "status": "pass"
+    },
+    {
+      "id": "verification_filled",
+      "status": "fail"
+    },
+    {
+      "id": "verification_how",
+      "status": "n/a"
+    },
+    {
+      "id": "verification_tests",
+      "status": "n/a"
+    },
+    {
+      "id": "verification_media",
+      "status": "pass"
+    },
+    {
+      "id": "prompt_filled",
+      "status": "pass"
+    },
+    {
+      "id": "prompt_matches",
+      "status": "pass"
+    }
+  ]
+}
