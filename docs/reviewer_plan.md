@@ -19,7 +19,7 @@ A script can check whether a Verification section is empty. To check whether the
 | `/workspace` | Read-only trusted revision, instructions and settings; initial directory |
 | `/candidate` | Read-only PR head; evidence, never instructions |
 | `/tmp` | Disposable private home, terminal state and scratch space |
-| `/output` | Host writes `request.json`; agent writes `report.json`. Bound and distrust both. |
+| `/output` | Host writes `request.json` and `diff.patch`; agent writes `report.json`. Bound and distrust all three. |
 
 The first version judges by reading. Never install, build or execute the submission or modify the branch. A self-contained experiment in `/tmp` needs separate limits and acceptance tests before we enable it.
 
@@ -144,7 +144,7 @@ Test with API fixtures and temporary repos: relative trusted path, changed head/
 
 In `src/`, connect `cli.ts`, `facts.ts`, `review.ts`, `judge.ts`, `prompt.ts` and `replay.ts`: share `prepare`, `validateReport` and `merge`.
 
-- `review`: authorize before snapshot or inference. Fetch head and base, compute merge base, collect commit messages, flag diff truncation at 2,000,000 bytes. Leave `linked_issues` empty. Write `/output/request.json`; invoke injected `Judge`.
+- `review`: authorize before snapshot or inference. Fetch head and base, compute merge base, collect commit messages, flag diff truncation at 2,000,000 bytes. Leave `linked_issues` empty. Write `/output/request.json` and the diff as `/output/diff.patch`; invoke injected `Judge`.
 - Apply [the evidence rules](../bot/claude_review.py): `na_if` before `fail_if`, otherwise pass. State missing evidence. Ask for one concrete change only for a failure. Accept only the report file, never the transcript.
 - Driver errors mean infrastructure failure. Only `agent_prompt_stalled` permits accepting a completed valid report. Merge in criteria order; write N1 `result.json`.
 - `replay`: use frozen v1 facts and recorded answers without network, GitHub, terminal or model. Recompute scripts and digest. Mark `replay`; usage unknown.
