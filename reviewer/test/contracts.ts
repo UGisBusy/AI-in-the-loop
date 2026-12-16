@@ -1,7 +1,7 @@
 import type { Effect } from "effect"
 import type { BuildRequest, PullRequestFacts } from "../src/context.ts"
 import type { Dispatch, Handlers, LoadCriteria } from "../src/criteria.ts"
-import type { ReviewComment, RenderFailure, RenderReview, Score } from "../src/render.ts"
+import type { ReviewComment, RenderFailure, RenderReview } from "../src/render.ts"
 import type { Collect, Report, ReportRejected, ValidateReport } from "../src/report.ts"
 
 export function downstream(
@@ -14,7 +14,6 @@ export function downstream(
     build: BuildRequest
     collect: Collect
     validate: ValidateReport
-    score: Score
     render: RenderReview
     failure: RenderFailure
   },
@@ -26,7 +25,6 @@ export function downstream(
     read,
     loaded: api.load("{}"),
     validated: api.validate("{}", request),
-    score: api.score(comment.criteria, comment.results),
     failed: api.failure(api.render(comment), "https://example.com/run"),
   }
 }

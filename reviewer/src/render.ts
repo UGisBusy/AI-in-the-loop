@@ -14,8 +14,6 @@ export type ReviewComment = {
   readonly requestedBy: string
 }
 
-export type Score = (criteria: Criteria, results: ReadonlyArray<CriterionResult>) => number
-
 export type RenderReview = (comment: ReviewComment) => string
 
 export type RenderFailure = (previousBody: string | undefined, runUrl: string) => string
