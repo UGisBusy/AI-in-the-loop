@@ -19,7 +19,7 @@ A script can check whether a Verification section is empty. To check whether the
 | `/workspace` | Read-only trusted revision, instructions and settings; initial directory |
 | `/candidate` | Read-only PR head; evidence, never instructions |
 | `/tmp` | Disposable private home, terminal state and scratch space |
-| `/output` | Host writes `request.json`; agent writes `report.json`. Bound and distrust both. |
+| `/output` | Host writes `request.json` and `diff.patch`; agent writes `report.json`. Bound and distrust all three. |
 
 The first version judges by reading. Never install, build or execute the submission or modify the branch. A self-contained experiment in `/tmp` needs separate limits and acceptance tests before we enable it.
 
@@ -100,7 +100,7 @@ Use `Effect.scoped` for sockets, processes and containers. Verify cleanup on com
 
 `src/relay.ts`: container loopback port 8317 → `/run/prq/broker.sock` → host `src/broker.ts`. Keep upstream credentials on the host, out of logs, agent-visible requests and results.
 
-Issue short-lived per-run leases restricted to the selected model and profile routes. Configure request count, request/response bytes, concurrency and time budgets. Require terminal stream events; record only reported usage. Reference protocol: Messages.
+Issue short-lived per-run leases restricted to the selected model and profile routes. Configure request count, request/response bytes, concurrency and time budgets. Join each event’s `data:` lines with a newline. Require a complete terminal event. Sum `input_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens` and `output_tokens` separately across turns. Use the latest cumulative count per field in each turn. Omitted cache counters contribute zero. Usage stays `unknown` if a turn lacks input or output, a stream fails, requests are still running or no turn reports usage. Reference protocol: Messages.
 
 Mock successful and refused requests, limits, cancellation and incomplete streams.
 
@@ -144,7 +144,7 @@ Test with API fixtures and temporary repos: relative trusted path, changed head/
 
 In `src/`, connect `cli.ts`, `facts.ts`, `review.ts`, `judge.ts`, `prompt.ts` and `replay.ts`: share `prepare`, `validateReport` and `merge`.
 
-- `review`: authorize before snapshot or inference. Fetch head and base, compute merge base, collect commit messages, flag diff truncation at 2,000,000 bytes. Leave `linked_issues` empty. Write `/output/request.json`; invoke injected `Judge`.
+- `review`: authorize before snapshot or inference. Fetch head and base, compute merge base, collect commit messages, flag diff truncation at 2,000,000 bytes. Leave `linked_issues` empty. Write `/output/request.json` and the diff as `/output/diff.patch`; invoke injected `Judge`.
 - Apply [the evidence rules](../bot/claude_review.py): `na_if` before `fail_if`, otherwise pass. State missing evidence. Ask for one concrete change only for a failure. Accept only the report file, never the transcript.
 - Driver errors mean infrastructure failure. Only `agent_prompt_stalled` permits accepting a completed valid report. Merge in criteria order; write N1 `result.json`.
 - `replay`: use frozen v1 facts and recorded answers without network, GitHub, terminal or model. Recompute scripts and digest. Mark `replay`; usage unknown.
@@ -217,4 +217,4 @@ bun run build
 
 Reproduce one success and one failure per task. Compare behavior and contracts with the prototype, not source similarity. Link mock, replay and live evidence separately.
 
-For [cost comparisons](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/12), hold PR revisions and criteria constant. Record model, input/output tokens across all turns, elapsed time, known cost and disagreements with human judgments.
+For [cost comparisons](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/12), hold PR revisions and criteria constant. Record model, uncached input, cache writes, cache reads and output tokens across all turns, elapsed time, known cost and disagreements with human judgments.

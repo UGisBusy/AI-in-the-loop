@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { PositiveInt, Sha } from "./schema.ts"
+import { NonBlank, PositiveInt, Repository, Sha, SingleLine } from "./schema.ts"
 
 export const ReviewIdentity = Schema.Struct({
   trusted_sha: Sha,
@@ -11,7 +11,7 @@ export const ReviewIdentity = Schema.Struct({
 export type ReviewIdentity = typeof ReviewIdentity.Type
 
 export const RunIdentity = Schema.Struct({
-  repository: Schema.String.check(Schema.isPattern(/^[^/\s]+\/[^/\s]+$/)),
+  repository: Repository,
   pr: PositiveInt,
   trigger_comment_id: Schema.NonEmptyString,
   trusted_sha: Sha,
@@ -37,15 +37,22 @@ export const InfrastructureReason = Schema.Literals([
 ])
 export type InfrastructureReason = typeof InfrastructureReason.Type
 
-export const Status = Schema.Literals(["pass", "fail", "n/a"])
-export type Status = typeof Status.Type
-
-export const CriterionResult = Schema.Struct({
+export const Failed = Schema.Struct({
   id: Schema.NonEmptyString,
-  status: Status,
-  explanation: Schema.String,
-  requested_change: Schema.String,
+  status: Schema.Literal("fail"),
+  title: SingleLine,
+  evidence: NonBlank,
+  fix: NonBlank,
 })
+export type Failed = typeof Failed.Type
+
+export const Other = Schema.Struct({
+  id: Schema.NonEmptyString,
+  status: Schema.Literals(["pass", "n/a"]),
+  evidence: NonBlank,
+})
+
+export const CriterionResult = Schema.Union([Failed, Other])
 export type CriterionResult = typeof CriterionResult.Type
 
 export const Reviewed = Schema.TaggedStruct("reviewed", { criteria: Schema.Array(CriterionResult) })
@@ -60,7 +67,12 @@ const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))
 
 export const Usage = Schema.Union([
   Schema.Literal("unknown"),
-  Schema.Struct({ input_tokens: Count, output_tokens: Count }),
+  Schema.Struct({
+    input_tokens: Count,
+    cache_creation_input_tokens: Count,
+    cache_read_input_tokens: Count,
+    output_tokens: Count,
+  }),
 ])
 
 export const Result = Schema.Struct({

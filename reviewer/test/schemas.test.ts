@@ -5,8 +5,10 @@ import { ReviewRequest } from "../src/context.ts"
 import { encodeResult, Result } from "../src/outcome.ts"
 import { loadProfile, Profile } from "../src/profile.ts"
 import { Report } from "../src/report.ts"
+import { decodeStrict } from "../src/schema.ts"
 import baselineCriteria from "./fixtures/criteria.json"
 import sampleReport from "./fixtures/sample_report.json"
+import templateCriteria from "../templates/criteria.json"
 
 const decode = (schema: Schema.ConstraintDecoder<unknown>, input: unknown) =>
   Schema.decodeUnknownExit(schema, { onExcessProperty: "error" })(input)
@@ -20,10 +22,32 @@ test("the baseline criteria file decodes unchanged", () => {
 })
 
 // AI-written.
-test("a point with an unknown check type is rejected", () => {
+test("a point needs one known priority and no check type", () => {
   const [part, ...rest] = Schema.decodeUnknownSync(Criteria)(baselineCriteria).parts
-  const broken = { parts: [{ ...part, points: [{ ...part.points[0], check: "regex" }] }, ...rest] }
-  expect(Exit.isFailure(decode(Criteria, broken))).toBe(true)
+  const withPoint = (point: object) => ({ parts: [{ ...part, points: [point] }, ...rest] })
+  const { priority: _, ...unprioritized } = part.points[0]
+  expect(Exit.isSuccess(decode(Criteria, withPoint(part.points[0])))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint(unprioritized)))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], priority: "urgent" })))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], check: "llm" })))).toBe(true)
+})
+
+const SCRIPTED = new Set(["summary_filled", "verification_filled", "prompt_filled"])
+
+// AI-written.
+test("the shipped criteria template decodes and gives every judged point a failure condition", () => {
+  const template = Schema.decodeUnknownSync(Criteria, { onExcessProperty: "error" })(templateCriteria)
+  const judged = template.parts.flatMap((part) => part.points).filter((point) => !SCRIPTED.has(point.id))
+  expect(judged.length).toBeGreaterThan(0)
+  expect(judged.filter((point) => !point.fail_if?.length).map((point) => point.id)).toEqual([])
+})
+
+// AI-written.
+test("a point id used twice is rejected with that id", () => {
+  const parts = Schema.decodeUnknownSync(Criteria)(baselineCriteria).parts
+  const repeated = { parts: [...parts, { id: "again", title: "Again", points: [parts[0].points[0]] }] }
+  const error = Effect.runSync(Effect.flip(decodeStrict(Criteria, "criteria")(repeated)))
+  expect(error.message).toContain(`point id ${parts[0].points[0].id} appears more than once`)
 })
 
 // AI-written.
@@ -50,7 +74,7 @@ const request = {
   description: "## Summary\n\nShorter row.",
   commits: [{ sha: sha("4"), message: "docs: shorten a row" }],
   linked_issues: [],
-  diff: "",
+  diff_path: "/output/diff.patch",
   omitted: [{ path: "vendor/lib", kind: "gitlink" }],
   judge: baselineCriteria.parts,
   scripted: [],
@@ -64,8 +88,9 @@ test("a review request decodes", () => {
 })
 
 // AI-written.
-test("a review request cannot move the report out of /output", () => {
+test("a review request cannot move the report or the diff out of /output", () => {
   expect(Exit.isFailure(decode(ReviewRequest, { ...request, report_path: "/workspace/report.json" }))).toBe(true)
+  expect(Exit.isFailure(decode(ReviewRequest, { ...request, diff_path: "/candidate/diff.patch" }))).toBe(true)
 })
 
 const run = { repository: "stickerdaniel/linkedin-mcp-server", pr: 1415, trigger_comment_id: "1", trusted_sha: sha("1"), run_id: "7", run_attempt: 1 }

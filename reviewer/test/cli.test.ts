@@ -13,5 +13,5 @@ test("help lists every command", () => {
 
 // AI-written.
 test("an unbuilt command exits non-zero", () => {
-  expect(run("doctor").exitCode).not.toBe(0)
+  expect(run("publish", "--repo", "a/b", "--pr", "1", "--result", "r.json").exitCode).not.toBe(0)
 })

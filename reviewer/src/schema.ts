@@ -2,6 +2,12 @@ import { Data, Effect, Schema } from "effect"
 
 export const PositiveInt = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))
 
+export const NonBlank = Schema.String.check(Schema.isPattern(/\S/))
+
+export const SingleLine = NonBlank.check(Schema.isPattern(/^[^\r\n]*$/))
+
+export const Repository = Schema.String.check(Schema.isPattern(/^[^/\s]+\/[^/\s]+$/))
+
 export const Sha = Schema.String.check(Schema.isPattern(/^[0-9a-f]{40}$/)).pipe(Schema.brand("Sha"))
 export type Sha = typeof Sha.Type
 
