@@ -1,4 +1,5 @@
 import { Effect } from "effect"
+import type { DescriptionDigest } from "./context.ts"
 import type { Criteria } from "./criteria.ts"
 import { authorize, type Comment, Forge, type Repository } from "./forge/Forge.ts"
 import { Result, type RunIdentity } from "./outcome.ts"
@@ -6,7 +7,7 @@ import { MARKER, type RenderFailure, type RenderReview } from "./render.ts"
 import { decodeStrict } from "./schema.ts"
 
 export type Publisher = {
-  readonly descriptionDigest: (description: string) => string
+  readonly descriptionDigest: DescriptionDigest
   readonly renderReview: RenderReview
   readonly renderFailure: RenderFailure
 }
