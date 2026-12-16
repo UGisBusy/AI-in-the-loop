@@ -132,6 +132,6 @@
 
 ## 2026-12-16: Use private linkedin-mcp-server clone for user sessions
 **What:** The E2 user sessions run in a private copy of linkedin-mcp-server. The two tasks are real PRs from that project, [#1561](https://github.com/stickerdaniel/linkedin-mcp-server/pull/1561) (`search_people` pagination) and [#1530](https://github.com/stickerdaniel/linkedin-mcp-server/pull/1530) (`max_scrolls` for `get_feed`), each opened with a faulty draft description. See [docs/outcome_sessions.md](docs/outcome_sessions.md).\
-**Why:** linkedin-mcp-server is the project the bot is built for, so the sessions test the bot on the PRs it will really review. The copy is private, so the test PRs stay off the real project and only the team sees the participants' GitHub usernames.\
+**Why:** We use a private copy of linkedin-mcp-server for two reasons. First, the test PRs stay off the real project, and only the team sees participants' GitHub usernames. Second, linkedin-mcp-server is the project Comb is built for, so once Comb's reviews provide actual value, it can move straight to the public repo.\
 **Alternative rejected:** A tiny standalone demo repository (Wordstats-demo, a one-file Python script). It is easier for participants to understand, but the results would only show how the bot does on a toy project.\
 **Led by:** Daniel
