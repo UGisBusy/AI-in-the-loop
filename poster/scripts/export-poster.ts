@@ -6,12 +6,12 @@ import { chromium } from "playwright"
 import { assertAlignment, proveAlignment, type Alignment } from "./lib/check-alignment"
 
 const contracts: Alignment[] = [
-  { name: "Left margin", scope: ".poster-sheet", members: [".poster-header p", ".request", ".review", ".comment-frame", ".timeline li:first-child", ".poster-footer strong"], equal: ["left"], count: 1 },
-  { name: "Right margin", scope: ".poster-sheet", members: [".review", ".publish", ".timeline li:last-child", ".poster-footer span"], equal: ["right"], count: 1 },
+  { name: "Left margin", scope: ".poster-sheet", members: [".poster-header p", ".request", ".review", ".comment-frame", ".principles li:first-child", ".poster-footer strong"], equal: ["left"], count: 1 },
+  { name: "Right margin", scope: ".poster-sheet", members: [".review", ".publish", ".principles li:last-child", ".poster-footer span"], equal: ["right"], count: 1 },
   { name: "Published comment", scope: ".architecture", members: [".comment-frame", ".publish"], equal: ["bottom"], count: 1 },
-  { name: "Timeline columns", scope: ".timeline", members: "li", equal: ["top", "bottom"], count: 4, gap: "x" },
-  { name: "Timeline dates", scope: ".timeline", members: "strong", equal: ["top", "bottom"], count: 4 },
-  { name: "Timeline text", scope: ".timeline", members: "p", equal: ["top"], count: 4 },
+  { name: "Principle columns", scope: ".principles", members: "li", equal: ["top", "bottom"], count: 3, gap: "x" },
+  { name: "Principle titles", scope: ".principles", members: "strong", equal: ["top", "bottom"], count: 3 },
+  { name: "Principle text", scope: ".principles", members: "p", equal: ["top"], count: 3 },
 ]
 
 const output = resolve(process.argv[2] ?? "out/poster")
@@ -97,7 +97,7 @@ try {
   await checkPage(210,297)
   await assertAlignment(page, contracts)
   await proveAlignment(page, contracts, ".review-comment { transform: translateY(9px) }", "Published comment")
-  await proveAlignment(page, contracts, ".timeline li:last-child strong { transform: translateY(9px) }", "Timeline dates")
+  await proveAlignment(page, contracts, ".principles li:last-child strong { transform: translateY(9px) }", "Principle titles")
   // AI-authored: negative controls exercise the print gate, independent of ESLint.
   const footer = page.locator(".poster-footer")
   for (const codePoint of [0x00b7, 0x2014]) {

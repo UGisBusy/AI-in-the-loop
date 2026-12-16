@@ -2,25 +2,22 @@ import Image from "next/image"
 import { ReviewDiagram } from "./review-diagram"
 import "./poster.css"
 
-function Timeline() {
-  return <ol className="timeline" aria-label="Design timeline">
-    <li>
-      <strong>28 Nov</strong>
-      <p>Two outside testers asked for concrete results the bot had not required.</p>
-    </li>
-    <li>
-      <strong>29 Nov / CP2</strong>
-      <p><b>88/90</b> offline judgments matched our labels.<br/>≈ US$0.31 per review</p>
-    </li>
-    <li>
-      <strong>9 Dec</strong>
-      <p>Comb reuses the repo’s settings, skills and hooks.</p>
-    </li>
-    <li>
-      <strong>11 Dec</strong>
-      <p>Model credentials stay outside the gVisor sandbox.</p>
-    </li>
-  </ol>
+const principles = [
+  { title: "No new tool", text: "Your agent reviews with the repo’s skills, hooks and rules." },
+  { title: "Your subscription", text: "Reviews run on your plan, not a paid API key." },
+  { title: "Safe sandbox", text: "Shown above: PR code can’t reach your credentials." },
+] as const
+
+function Principles() {
+  return <section className="principles">
+    <h2>A reviewer you don’t configure.</h2>
+    <ul>
+      {principles.map(({ title, text }) => <li key={title}>
+        <strong>{title}</strong>
+        <p>{text}</p>
+      </li>)}
+    </ul>
+  </section>
 }
 
 export function CombPoster() {
@@ -45,7 +42,7 @@ export function CombPoster() {
       </figure>
     </section>
 
-    <Timeline/>
+    <Principles/>
     <footer className="poster-footer">
       <strong>NYCU / AI in the Loop / Group 24</strong>
       <span>sohanksome / heyvrann / UGisBusy / stickerdaniel</span>

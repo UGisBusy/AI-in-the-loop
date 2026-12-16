@@ -76,46 +76,54 @@
   color: var(--muted-foreground);
 }
 
-.timeline, .poster-footer {
+.principles, .poster-footer {
   padding-inline: var(--margin);
   background: var(--foreground);
   color: var(--background);
 }
-.timeline {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+.principles {
   --gutter: 20px;
-  gap: var(--gutter);
   padding-top: 13px;
   letter-spacing: -.006em;
 }
-.timeline strong {
+.principles h2 {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.032em;
+  color: var(--primary);
+}
+.principles ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gutter);
+}
+.principles li {
+  position: relative;
+  padding-top: 27px;
+}
+.principles li::before, .principles li::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  height: 14px;
+}
+.principles li::before {
+  inset-inline: 0 calc(-1 * var(--gutter));
+  background: linear-gradient(var(--primary) 0 0) center / 100% 1.5px no-repeat;
+}
+.principles li:last-child::before { inset-inline-end: 0; }
+.principles li::after {
+  width: 12px;
+  background: var(--primary);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.principles strong {
   display: block;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -.015em;
-  color: var(--primary);
 }
-.timeline strong::after {
-  content: "";
-  display: block;
-  height: 14px;
-  margin-block: 5px 8px;
-  margin-right: calc(-1 * var(--gutter));
-  background: linear-gradient(var(--primary) 0 0) center / 100% 1.5px no-repeat;
-}
-.timeline li:last-child strong::after { margin-right: 0; }
-.timeline li { position: relative; }
-.timeline li::before {
-  content: "";
-  position: absolute;
-  top: 30px;
-  width: 12px;
-  height: 14px;
-  background: var(--primary);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-.timeline b { font-weight: 800; }
 .poster-footer {
   font-size: 15px;
   font-weight: 600;
