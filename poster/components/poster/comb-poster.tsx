@@ -1,15 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
+import Image from "next/image"
+import { ReviewDiagram } from "./review-diagram"
 import "./poster.css"
 
-function Hex({ filled = false }: { filled?: boolean }) {
-  return <svg className="hex" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 1.5 21 6.75v10.5L12 22.5 3 17.25V6.75Z" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8"/>
-  </svg>
-}
-
-// A single bold brand illustration. Each cell and the bee remain vector artwork.
 function BeeMark() {
   const cells = [
     {x:106,y:39,fill:"var(--accent)"}, {x:174,y:39,fill:"var(--chart-1)"},
@@ -34,86 +26,52 @@ function BeeMark() {
   </svg>
 }
 
-function Arrow() {
-  return <svg className="flow-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-}
-
-function Finding({ priority, label, children, optional = false }: {
-  priority: string; label: string; children: React.ReactNode; optional?: boolean
-}) {
-  return <div className={optional ? "finding optional" : "finding"}>
-    <Hex filled={!optional}/>
-    <div className="finding-copy">
-      <div className="finding-heading"><Badge variant={optional ? "outline" : "secondary"}>{priority}</Badge><strong>{label}</strong></div>
-      <p>{children}</p>
-    </div>
-  </div>
+function Timeline() {
+  return <ol className="timeline" aria-label="Design timeline">
+    <li>
+      <strong>CP2 / November</strong>
+      <p>Python → Claude API<br/>Key in repo secret<br/>88/90 offline judgments matched our labels.<br/>≈ US$0.31/review</p>
+    </li>
+    <li>
+      <strong>28 Nov</strong>
+      <p>Two outside testers wanted page-by-page results. The bot<br/>passed verification.</p>
+    </li>
+    <li>
+      <strong>9 Dec</strong>
+      <p>Reuse repo settings.<br/>Herdr for TUI features<br/>CLIProxyAPI for subscriptions</p>
+    </li>
+    <li>
+      <strong>11 Dec</strong>
+      <p>gVisor isolates PRs.<br/>TypeScript on Bun<br/>Effect for cleanup</p>
+    </li>
+  </ol>
 }
 
 export function CombPoster() {
-  return <article className="poster-sheet" aria-label="Comb poster draft">
+  return <article className="poster-sheet" aria-label="Comb poster">
     <header className="poster-header">
-      <div className="eyebrow">NYCU / AI IN THE LOOP / GROUP 24</div>
-      <div className="hero">
-        <div>
-          <h1>Contributors push code.<br/><span>Comb pushes back.</span></h1>
-          <p>AI-assisted pull request reviews that ask contributors to fix what is missing.</p>
-        </div>
-        <BeeMark/>
+      <div>
+        <h1>Inside a Comb review</h1>
+        <p>Does the PR description match the code?</p>
       </div>
+      <BeeMark/>
     </header>
 
-    <section className="problem">
-      <div className="problem-stat">
-        <strong>29<span>/53</span></strong>
-        <p>merged contributor PRs had maintainer commits.</p>
-        <span className="caption">linkedin-mcp-server / 24 Sep 2026</span>
-      </div>
-      <div className="problem-copy">
-        <h2>The maintainer bottleneck</h2>
-        <p>Busy open-source maintainers often finish incomplete PRs themselves. Contributors lose a chance to learn, and other PRs wait.</p>
-      </div>
-    </section>
-
-    <section className="approach">
-      <h2>How Comb works</h2>
-      <div className="flow">
-        <div><strong>Maintainer</strong><p>Sets rules, requests a review</p></div>
-        <Arrow/>
-        <div className="comb-step"><strong>Comb</strong><p>Script checks + AI judgment</p></div>
-        <Arrow/>
-        <div><strong>Contributor</strong><p>Revises the PR</p></div>
-      </div>
-      <p className="human-note">Comb handles tough feedback. Maintainers welcome contributors and decide when to merge.</p>
-    </section>
-
-    <section className="review">
-      <div className="section-heading"><h2>Actionable stings</h2><span className="caption">Illustrative review</span></div>
-      <Card className="review-card">
-        <CardContent>
-          <Finding priority="P1" label="Fix first">The summary claims pagination works, but both pages return the same results.</Finding>
-          <Separator/>
-          <Finding priority="P2" label="Before merge">Show the item IDs returned on pages 1 and 2 in Verification.</Finding>
-          <Separator/>
-          <Finding priority="Nitpick" label="Optional polish" optional>Shorten “Pagination functionality” to “Pagination”.</Finding>
-        </CardContent>
-      </Card>
-    </section>
-
-    <section className="evidence">
-      <h2>Offline evaluation</h2>
-      <div className="evidence-row">
-        <strong>88<span>/90</span></strong>
-        <div>
-          <p>AI-judged criteria matched team expectations across 10 saved PRs.</p>
-          <span className="caption">CP2 / 29 Nov 2026 / one repository</span>
+    <section className="architecture">
+      <p>Comb flags mismatches<br/>before maintainers merge.</p>
+      <h2>CP3 design<span>GitHub Actions</span></h2>
+      <ReviewDiagram/>
+      <figure className="review-comment">
+        <div className="comment-frame">
+          <Image src="/review-comment.png" width={416} height={250} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
         </div>
-      </div>
-      <p className="caption evidence-note">Live contributor outcomes have not yet been measured.</p>
+        <figcaption>Real review of a test PR in the new comment design</figcaption>
+      </figure>
     </section>
 
+    <Timeline/>
     <footer className="poster-footer">
-      <span className="team-label">Team</span>
+      <strong>NYCU / AI in the Loop / Group 24</strong>
       <span>sohanksome / heyvrann / UGisBusy / stickerdaniel</span>
     </footer>
   </article>

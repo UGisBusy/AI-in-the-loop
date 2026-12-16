@@ -6,9 +6,9 @@ import { chromium } from "playwright"
 import { assertAlignment, proveAlignment, type Alignment } from "./lib/check-alignment"
 
 const contracts: Alignment[] = [
-  { name: "Review flow cards", scope: ".poster-sheet .flow", members: ":scope > div", equal: ["top", "bottom", "width"], count: 3, gap: "x" },
-  { name: "Review flow headings", scope: ".poster-sheet .flow", members: ":scope > div > strong", equal: ["top", "bottom"], count: 3 },
-  { name: "Review finding columns", scope: ".poster-sheet .review-card", members: ".finding-copy", equal: ["left", "width"], count: 3 },
+  { name: "Timeline columns", scope: ".timeline", members: "li", equal: ["top", "bottom"], count: 4, gap: "x" },
+  { name: "Timeline dates", scope: ".timeline", members: "strong", equal: ["top", "bottom"], count: 4 },
+  { name: "Timeline text", scope: ".timeline", members: "p", equal: ["top"], count: 4 },
 ]
 
 const output = resolve(process.argv[2] ?? "out/poster")
@@ -28,6 +28,7 @@ try {
   const response = await page.goto(base + "/poster/export", { waitUntil: "networkidle" })
   assert(response?.ok(), "Poster export route unavailable")
   await page.evaluate(() => document.fonts.ready)
+  await page.locator(".review-comment img").evaluate((image: HTMLImageElement) => image.decode())
   await page.emulateMedia({ media: "print" })
 
   // AI-authored test: a single page with no clipped sections, text or horizontal overflow.
@@ -56,11 +57,15 @@ try {
         if (children[i].getBoundingClientRect().top < children[i-1].getBoundingClientRect().bottom - 1)
           errors.push(children[i].className + " overlaps previous section")
       }
+      let words = 0
+      let smallest = Infinity
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const parent = n.parentElement
-        if (!n.textContent?.trim() || !parent || parent.closest("svg,style,script,[hidden]")) continue
+        if (!n.textContent?.trim() || !parent || parent.closest("defs,style,script,[hidden]")) continue
         const fontSize = Number.parseFloat(getComputedStyle(parent).fontSize)
+        smallest = Math.min(smallest, fontSize)
+        words += n.textContent.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length
         if (fontSize < 32/3 - .01) errors.push("text smaller than 8pt on A4: " + n.textContent.trim().slice(0,60))
         const range = document.createRange()
         range.selectNodeContents(n)
@@ -69,19 +74,26 @@ try {
             errors.push("text outside page: " + n.textContent.trim().slice(0,60))
         }
       }
-      const font = (selector: string) => Math.min(...[...el.querySelectorAll(selector)].map(node => Number.parseFloat(getComputedStyle(node).fontSize)))
-      return { width: b.width, height: b.height, errors, title:font("h1"), heading:font("h2"), body:font(".hero p,.problem-copy p,.problem-stat p,.flow p,.human-note,.finding p,.evidence-row p"), caption:font(".caption,.poster-footer span"), words:el.textContent?.trim().split(/\s+/).length }
+      const font = (selector: string) => {
+        const samples = [...el.querySelectorAll(selector)]
+        return samples.length ? Math.min(...samples.map(node => Number.parseFloat(getComputedStyle(node).fontSize))) : 0
+      }
+      return {
+        width: b.width, height: b.height, errors, words, smallest,
+        title: font("h1"), heading: font("h2, .job"), body: font("p"),
+        caption: font("figcaption, .poster-footer, .review-diagram text"),
+      }
     })
     assert(Math.abs(result.width - mmWidth*96/25.4)<1 && Math.abs(result.height-mmHeight*96/25.4)<1, JSON.stringify(result))
     assert.deepEqual(result.errors, [], JSON.stringify(result))
     // AI-authored test: A4 authoring fonts meet the course minimums, doubled for A2.
     assert(result.title>=48 && result.heading>=24 && result.body>=16 && result.caption>=12, JSON.stringify(result))
-    console.log(`Poster ${mmWidth} × ${mmHeight} mm: page, text bounds and font samples passed; ${result.words} words.`)
+    console.log(`Poster ${mmWidth} × ${mmHeight} mm: page, text bounds and font samples passed; ${result.words} words, minimum ${result.smallest}px.`)
   }
 
   await checkPage(210,297)
   await assertAlignment(page, contracts)
-  await proveAlignment(page, contracts, ".flow > div:last-child > strong { transform: translateY(9px) }", "Review flow headings")
+  await proveAlignment(page, contracts, ".timeline li:last-child strong { transform: translateY(9px) }", "Timeline dates")
   // AI-authored: negative controls exercise the print gate, independent of ESLint.
   const footer = page.locator(".poster-footer")
   for (const codePoint of [0x00b7, 0x2014]) {
