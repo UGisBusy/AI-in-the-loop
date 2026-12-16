@@ -28,8 +28,8 @@ export function CombPoster() {
     <header className="poster-header">
       <div>
         <h1>Inside a Comb review</h1>
-        <p>Maintainers fix incomplete pull requests while other PRs wait.<br/>
-          <strong>Comb flags descriptions that don’t match the code.</strong>
+        <p>Comb runs your repo’s coding agent on a pull request.<br/>
+          <strong>Your instructions set its job. Ours: check PR descriptions.</strong>
         </p>
       </div>
       <Image className="bee-mark" src="/comb-bee.svg" width={250} height={258} alt="Comb, a stern honeybee with folded arms" unoptimized loading="eager"/>
