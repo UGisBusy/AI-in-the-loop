@@ -43,7 +43,7 @@ function Sandbox() {
 
 function ReviewJob() {
   return <>
-    <Block x={36} y={88} width={705} height={344} depth={16} kind="review"/>
+    <Block x={36} y={88} width={705} height={340} depth={16} kind="review"/>
     <text x="60" y="121" className="job">Review job</text>
     <text x="717" y="120" textAnchor="end" fontWeight="600">CP3 design / GitHub Actions runner</text>
     <path d="M60 134H717" stroke="currentColor" strokeWidth="1.5"/>
@@ -63,11 +63,11 @@ function ReviewJob() {
     <text x="652" y="289" textAnchor="middle" className="major">Broker</text>
     <Arrow d="M652 301V330"/>
     <text x="652" y="357" textAnchor="middle" className="major">CLIProxyAPI</text>
-    <Arrow d="M652 369V453"/>
-    <g transform="translate(615 477)" stroke="currentColor" strokeWidth="2.5">
+    <Arrow d="M652 369V459"/>
+    <g transform="translate(615 483)" stroke="currentColor" strokeWidth="2.5">
       {Array.from({ length: 12 }, (_, i) => <path key={i} transform={`rotate(${i * 30})`} d="M5 0H13"/>)}
     </g>
-    <text x="640" y="484" className="major">Claude</text>
+    <text x="640" y="490" className="major">Claude</text>
     <Arrow d="M160 368V387"/>
     <g stroke="currentColor" strokeWidth="2">
       <path transform="translate(76 389) scale(1.15)" d="M5 2H14L20 8V22H5Z M14 2V8H20 M9 13H16 M9 17H14"/>
@@ -83,25 +83,25 @@ function ReviewJob() {
 
 function PublishJob() {
   return <>
-    <Arrow d="M538 419V499"/>
-    <Block x={506} y={518} width={235} height={204} depth={16} kind="publish"/>
-    <text x="526" y="552" className="job">Publish job</text>
-    <text x="526" y="575">No model credentials</text>
-    <path d="M526 590H721" stroke="currentColor" strokeWidth="1.5"/>
+    <Arrow d="M538 419V514"/>
+    <Block x={506} y={533} width={235} height={216} depth={16} kind="publish"/>
+    <text x="526" y="567" className="job">Publish job</text>
+    <text x="526" y="590">No model credentials</text>
+    <path d="M526 605H721" stroke="currentColor" strokeWidth="1.5"/>
     <g stroke="currentColor" strokeWidth="1.9">
-      <path transform="translate(525 609) scale(1.1)" d="M21 12A9 9 0 1 1 12 3H15 M8 11L12 15L22 4"/>
-      <path transform="translate(525 668) scale(1.1)" d="M4 3H20Q22 3 22 5V16Q22 18 20 18H9L3 22V18Q2 18 2 16V5Q2 3 4 3Z M7 8H17 M7 13H14"/>
+      <path transform="translate(525 630) scale(1.1)" d="M21 12A9 9 0 1 1 12 3H15 M8 11L12 15L22 4"/>
+      <path transform="translate(525 695) scale(1.1)" d="M4 3H20Q22 3 22 5V16Q22 18 20 18H9L3 22V18Q2 18 2 16V5Q2 3 4 3Z M7 8H17 M7 13H14"/>
     </g>
-    <text x="564" y="628" fontWeight="600">Check PR revision</text>
-    <Arrow d="M538 640V661"/>
-    <text x="564" y="684" className="major">One comment</text>
-    <text x="564" y="705">Post or update</text>
-    <Arrow d="M506 681H479"/>
+    <text x="564" y="649" fontWeight="600">Check PR revision</text>
+    <Arrow d="M538 661V688"/>
+    <text x="564" y="711" className="major">One comment</text>
+    <text x="564" y="732">Post or update</text>
+    <Arrow d="M506 708H479"/>
   </>
 }
 
 export function ReviewDiagram() {
-  return <svg className="review-diagram" viewBox="0 0 794 764" role="img" aria-label="From a maintainer’s review request to the GitHub comment" strokeLinecap="round" strokeLinejoin="round" fill="none">
+  return <svg className="review-diagram" viewBox="0 0 794 784" role="img" aria-label="From a maintainer’s review request to the GitHub comment" strokeLinecap="round" strokeLinejoin="round" fill="none">
     <defs>
       <marker id="ink-tip" orient="auto" markerWidth="5" markerHeight="5" refX="3.8" refY="2.5">
         <path d="M0 .25L4.95 2.5L0 4.75Z" fill="currentColor"/>

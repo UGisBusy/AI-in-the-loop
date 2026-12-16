@@ -7,7 +7,7 @@
   font: 500 16px/1.3 var(--poster-font);
   font-synthesis: none;
   display: grid;
-  grid-template-rows: 144px 764px 1fr 56px;
+  grid-template-rows: 140px 784px 1fr 42px;
   flex-shrink: 0;
   box-sizing: border-box;
   -webkit-print-color-adjust: exact;
@@ -55,7 +55,7 @@
 .review-comment {
   position: absolute;
   left: var(--margin);
-  top: 452px;
+  top: 442px;
   width: 434px;
 }
 .comment-frame {
@@ -84,7 +84,7 @@
   grid-template-columns: repeat(4, 1fr);
   --gutter: 20px;
   gap: var(--gutter);
-  padding-top: 20px;
+  padding-top: 13px;
   letter-spacing: -.006em;
 }
 .timeline strong {
@@ -98,7 +98,7 @@
   content: "";
   display: block;
   height: 14px;
-  margin-block: 7px 10px;
+  margin-block: 5px 8px;
   margin-right: calc(-1 * var(--gutter));
   background: linear-gradient(var(--primary) 0 0) center / 100% 1.5px no-repeat;
 }
@@ -107,7 +107,7 @@
 .timeline li::before {
   content: "";
   position: absolute;
-  top: 32px;
+  top: 30px;
   width: 12px;
   height: 14px;
   background: var(--primary);

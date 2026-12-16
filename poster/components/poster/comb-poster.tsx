@@ -39,7 +39,7 @@ export function CombPoster() {
       <ReviewDiagram/>
       <figure className="review-comment">
         <div className="comment-frame">
-          <Image src="/review-comment.png" width={416} height={258} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
+          <Image src="/review-comment.png" width={416} height={294} alt="Comb review comment on a test pull request" unoptimized loading="eager"/>
         </div>
         <figcaption>Test PR review in Comb’s new format</figcaption>
       </figure>
