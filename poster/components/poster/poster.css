@@ -44,9 +44,7 @@
   right: var(--margin);
   display: grid;
   grid-template-columns: auto 62px;
-  grid-template-rows: auto auto;
   column-gap: 12px;
-  row-gap: 5px;
   align-items: center;
   justify-items: end;
   color: inherit;
@@ -63,11 +61,9 @@
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -.006em;
-  align-self: end;
 }
 .star-badge svg { width: 15px; height: 15px; fill: var(--primary); stroke: currentColor; stroke-width: .9; }
-.repo-url { grid-column: 1; font-size: 14px; font-weight: 500; align-self: start; }
-.repo-qr { grid-column: 2; grid-row: 1 / span 2; width: 62px; height: 62px; image-rendering: pixelated; }
+.repo-qr { grid-column: 2; grid-row: 1; width: 62px; height: 62px; image-rendering: pixelated; }
 .review-diagram {
   width: 100%;
   height: 100%;
