@@ -34,7 +34,7 @@ function Timeline() {
     </li>
     <li>
       <strong>28 Nov</strong>
-      <p>Two outside testers wanted page-by-page results that the bot had accepted.</p>
+      <p>Two outside testers asked for concrete results the bot had not required.</p>
     </li>
     <li>
       <strong>9 Dec</strong>
@@ -58,7 +58,7 @@ export function CombPoster() {
     </header>
 
     <section className="architecture">
-      <p>Maintainers often fix incomplete PRs<br/>themselves. Comb asks first.</p>
+      <p>Maintainers fix incomplete PRs while<br/>other PRs wait. Comb asks first.</p>
       <h2>CP3 design<span>GitHub Actions</span></h2>
       <ReviewDiagram/>
       <figure className="review-comment">
