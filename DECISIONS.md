@@ -138,7 +138,7 @@
 **Led by:** Daniel
 
 ## 2026-12-16 — The new reviewer is our prototype
-**What:** We submit the new reviewer. The cut check moves to 18 Dec, after N1 to N8 are merged.\
+**What:** We submit the new reviewer. N2 (heyvrann) and N4 (UGisBusy) are still missing, so the cut check moves to 18 Dec.\
 **Why:** It is the only prototype with a [live model review](https://github.com/stickerdaniel/prq-spike/pull/5#issuecomment-7644504283). The Python bot would need a paid API key.\
 **Alternative rejected:** The Python bot.\
 **Led by:** Daniel
