@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Effect, Schema } from "effect"
 import { ReviewRequest } from "../src/context.ts"
-import { collect } from "../src/report.ts"
+import { collect, Report } from "../src/report.ts"
 import baselineCriteria from "./fixtures/criteria.json"
 import sampleReport from "./fixtures/sample_report.json"
 
@@ -18,7 +18,7 @@ const request = Schema.decodeUnknownSync(ReviewRequest, { onExcessProperty: "err
   version: 1, repository: "owner/repo", pr: 1,
   review: { head_sha: head, trusted_sha: head, base_sha: head, merge_base: head, description_sha256: "a".repeat(64) },
   title: "", description: "", commits: [], linked_issues: [], diff: "", omitted: [], judge,
-  scripted: [{ id: "summary_filled", explanation: "", status: "pass", requested_change: "" }],
+  scripted: [{ id: "summary_filled", status: "pass", evidence: "The `## Summary` section has content." }],
   candidate_path: "/candidate", report_path: "/output/report.json",
 })
 const criteria = Schema.decodeUnknownSync(Schema.Array(CriterionResult), { onExcessProperty: "error" })(
@@ -101,15 +101,16 @@ for (const [name, content] of Object.entries(invalidCases)) {
 
 // AI-written.
 test("a duplicate key inside a criterion is invalid", async () => {
-  const raw = good.replace('"status":"pass"', '"status":"pass","status":"fail"')
+  const raw = good.replace('"evidence":"', '"evidence":"Repeated.","evidence":"')
   expect(raw).not.toBe(good)
+  expect(Schema.decodeUnknownSync(Report, { onExcessProperty: "error" })(JSON.parse(raw)).criteria).toHaveLength(criteria.length)
   expect(await rejected(await file(raw))).toBe("report_invalid")
 })
 
 
 // AI-written.
-test("invalid UTF-8 inside an explanation is rejected", async () => {
+test("invalid UTF-8 inside evidence is rejected", async () => {
   const bytes = Buffer.from(good)
-  bytes[bytes.indexOf('"explanation":"') + '"explanation":"'.length] = 0xff
+  bytes[bytes.indexOf('"evidence":"') + '"evidence":"'.length] = 0xff
   expect(await rejected(await file(bytes))).toBe("report_invalid")
 })

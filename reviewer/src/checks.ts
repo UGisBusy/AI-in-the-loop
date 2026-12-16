@@ -21,20 +21,25 @@ const hasContent = (text: string) => text.split(/\r?\n/).some((line) => !PLACEHO
 
 const title = (name: string) => name.replace(/\b\w/g, (c) => c.toUpperCase())
 
-const pass = (explanation: string) => ({ status: "pass", explanation, requested_change: "" }) as const
-const fail = (explanation: string, requested_change: string) => ({ status: "fail", explanation, requested_change }) as const
+const pass = (evidence: string) => ({ status: "pass", evidence }) as const
+const fail = (title: string, evidence: string, fix: string) => ({ status: "fail", title, evidence, fix }) as const
 
 const sectionFilled =
-  (names: ReadonlyArray<string>, label: string): Handler =>
+  (names: readonly [string, ...string[]], label: string): Handler =>
   (body) => {
     const found = sections(body)
-    const shown = names.map((name) => `'## ${title(name)}'`).join(" or ")
     const name = names.find((n) => found.has(n))
-    if (name === undefined) return fail(`The description has no ${shown} section.`, `Add a ${shown} section and fill it in.`)
-    if (!hasContent(found.get(name) ?? "")) {
-      return fail(`The '## ${title(name)}' section only holds the template placeholder.`, `Replace the placeholder with ${label}.`)
+    if (name === undefined) {
+      return fail(
+        `There is no ${names.map(title).join(" or ")} section`,
+        `The description has no ${names.map((n) => `\`## ${title(n)}\``).join(" or ")} section.`,
+        `Add \`## ${title(names[0])}\` and say ${label}.`,
+      )
     }
-    return pass(`The '## ${title(name)}' section has content.`)
+    if (!hasContent(found.get(name) ?? "")) {
+      return fail(`The ${title(name)} section is empty`, `The \`## ${title(name)}\` section only holds the template placeholder.`, `Replace the placeholder with ${label}.`)
+    }
+    return pass(`The \`## ${title(name)}\` section has content.`)
   }
 
 const firstQuote = (text: string) => {
@@ -49,12 +54,16 @@ const firstQuote = (text: string) => {
 const promptFilled: Handler = (body) => {
   const section = sections(body).get("synthetic prompt")
   if (section === undefined) {
-    return fail("The description has no '## Synthetic prompt' section.", "Add a '## Synthetic prompt' section with the request as a '> ...' quote.")
+    return fail("There is no Synthetic prompt section", "The description has no `## Synthetic prompt` section.", "Add `## Synthetic prompt` with the request as a `> ...` quote.")
   }
   if (!firstQuote(section).some((line) => line.trimStart().slice(1).trim() !== "")) {
-    return fail("The '## Synthetic prompt' section has no filled-in '> ...' quote line.", "Write the request a coding agent would need for this change after the '>'.")
+    return fail(
+      "The synthetic prompt is empty",
+      "The `## Synthetic prompt` section has no filled-in `> ...` quote line.",
+      "Write the request a coding agent would need for this change after the `>`.",
+    )
   }
-  return pass("The '## Synthetic prompt' section has a quoted prompt.")
+  return pass("The `## Synthetic prompt` section has a quoted prompt.")
 }
 
 export const handlers = {
