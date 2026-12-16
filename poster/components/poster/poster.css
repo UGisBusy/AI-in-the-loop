@@ -49,7 +49,7 @@
 .review-diagram .job { font-weight: 800; font-size: 24px; letter-spacing: -.032em; }
 .review-diagram .agent { font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
 .review-diagram .agent-host { font-weight: 600; font-size: 14px; }
-.review-diagram .tool { font-weight: 700; font-size: 15px; letter-spacing: -.015em; }
+.review-diagram .tool { font-weight: 700; font-size: 14px; letter-spacing: -.015em; }
 .review-diagram .request { --top: var(--accent); --face: var(--primary); --side: #da9900; }
 .review-diagram .sandbox { --top: #757572; --face: var(--foreground); --side: #44464a; }
 .review-diagram :is(.review, .publish) { --top: #fff8db; --face: var(--secondary); --side: #efd375; }
