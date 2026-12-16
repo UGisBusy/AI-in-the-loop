@@ -19,7 +19,7 @@ const request = Schema.decodeUnknownSync(ReviewRequest, { onExcessProperty: "err
 })
 const report: Report = {
   version: 1, head_sha: request.review.head_sha,
-  criteria: [{ id: "problem_stated", status: "pass", explanation: "The index omits new pages.", requested_change: "" }],
+  criteria: [{ id: "problem_stated", status: "pass", evidence: "You say the index omits new pages." }],
 }
 
 const Messages = Schema.Struct({
