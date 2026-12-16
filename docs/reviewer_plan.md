@@ -1,6 +1,6 @@
 # Implementing the PR description reviewer
 
-A maintainer comments `/review`. A contributor gets one checklist with a score, evidence and a concrete edit for each failed point. The next review updates that comment. A technical failure keeps the last useful review visible. A human decides whether to merge.
+A maintainer comments `/review`. A contributor gets one comment that lists each failed point by priority, with evidence and a concrete fix. The next review updates that comment. A technical failure keeps the last useful review visible. A human decides whether to merge.
 
 Daniel presented the design at our Google Meet on 13 December. This proposal describes how to integrate a prototype built before the meeting. The team will confirm assignments after the feedback deadline at 17:00 Taipei on 13 December.
 
@@ -39,9 +39,9 @@ Derive types from Effect Schema (`typeof SchemaName.Type`). Decode unknown input
 | `config.ts`, `profile.ts` | Decode trusted TOML: model, upstream, budgets, terminal profile. Reject invalid limits and paths escaping private home. |
 | `outcome.ts` | `Result` v1: run, nullable review, requester, agent, Herdr, model, usage, timings; `reviewed` with criteria or `infrastructure` with reason and detail. Unknown usage is not zero. |
 | `criteria.ts`, `context.ts` | `Criteria`, `Handlers`, `LoadCriteria`, `Dispatch`, `PullRequestFacts`, `ReviewRequest`, `BuildRequest` |
-| `report.ts`, `render.ts` | `Report`, `ReportLimits`, `ReportRejected`, marker constants, `ReviewComment`, `Score`, `RenderReview`, `RenderFailure` |
+| `report.ts`, `render.ts` | `Report`, `ReportLimits`, `ReportRejected`, marker constants, `ReviewComment`, `RenderReview`, `RenderFailure` |
 
-Populate `test/fixtures/` from `bot/`: `criteria.json`, five `messages/`, `sample_report.json`; add script, score and comment expectations under `expected/`.
+Populate `test/fixtures/` from `bot/`: `criteria.json`, five `messages/`, `sample_report.json`; add script and comment expectations under `expected/`.
 
 Verify result round-trip, rejection of unknown fields, invalid SHAs and budgets, and downstream compilation against contracts alone.
 
@@ -49,11 +49,15 @@ Verify result round-trip, rejection of unknown fields, invalid SHAs and budgets,
 
 **Render one comment**
 
-`src/render.ts`: export `score`, `renderReview`, `renderFailure`. Port [scoring and layout](../bot/report.py) and [markers and failure notices](../bot/post_comment.py). Add the rules revision. For rounding, use `Math.round` on the total instead of Python’s `round`. Test `12.5 → 13`.
+`src/render.ts`: export `renderReview` and `renderFailure`. The comment has no score ([decision of 16 Dec](../DECISIONS.md), [design in #37](https://github.com/sohanksome/PR-message-quality-assurance-bot/issues/37)).
 
-For requester, explanations and edits, flatten control characters, neutralize mentions, escape HTML and Markdown outside code spans, and block injected markers everywhere. Limit escaped fields to 1,000 characters and comments including truncation notices to 65,000.
+- Verdict: any failed `fix_first` or `before_merge` point is a sting and gives `[!CAUTION]` "Changes requested." with the title of the first sting by priority, then criteria order. Failed `polish` points alone give `[!NOTE]`, none give `[!TIP]`.
+- Findings: grouped P1 Fix first, P2 Before merge, P3 Polish, each with title, evidence and fix. Then a folded agent prompt with `- {title}: {fix}` per finding, the folded checklist and the footer with head SHA, rules revision and requester.
+- `renderFailure`: a failed run puts a notice on top of the previous review and keeps it. A second failure keeps the review and only the newest run URL. Without a previous review the notice stands alone.
 
-`test/render.test.ts`: sample report, head `0` × 40, trusted SHA `1` × 40, requester `unknown` → 67. Match `sample-comment.md` and `sample-comment-failed.md` byte-for-byte. After two failures, retain the original review and only the newest run URL. Test no previous review, missing answers and oversized or formatted input.
+For `title`, `evidence`, `fix` and the requester, keep inline code as the only Markdown. Escape links, images, HTML, emphasis and headings, neutralize mentions and block injected markers, inside inline code too. Flatten line breaks to single spaces. Inside the agent prompt, drop backticks. Limit escaped fields to 1,000 characters and comments including truncation notices to 65,000. Over the limit, leave out the agent prompt, then the checklist, then findings from the lowest priority up.
+
+`test/render.test.ts`: head `0` × 40, trusted SHA `1` × 40, requester `unknown`. Match `review.md`, `review-ready.md`, `review-clean.md`, `review-failed.md` and `review-failed-first.md` byte-for-byte. Test two failures in a row, a headline without P1, missing answers and oversized or formatted input.
 
 ## N3a
 
