@@ -42,7 +42,6 @@ const rejected = (path: string) => Effect.runPromise(collect(path, request).pipe
 // AI-written.
 test("a valid report is accepted", async () => {
   const path = await file(good.padEnd(1_000_000 - (Buffer.byteLength(good) - good.length)))
-  await writeFile(join(dir, "request.json"), "{}")
   expect((await Effect.runPromise(collect(path, request))).criteria).toEqual(criteria)
 })
 
@@ -91,8 +90,16 @@ const invalidCases: Record<string, string> = {
   "a different head": JSON.stringify({ version: 1, head_sha: "5".repeat(40), criteria }),
   "a missing criterion": JSON.stringify({ version: 1, head_sha: head, criteria: criteria.slice(1) }),
   "an extra criterion": JSON.stringify({ version: 1, head_sha: head, criteria: sampleReport.criteria }),
-  "a repeated criterion": JSON.stringify({ version: 1, head_sha: head, criteria: [...criteria.slice(1), criteria[1]] }),
+  "a repeated criterion": JSON.stringify({ version: 1, head_sha: head, criteria: [...criteria, criteria[0]] }),
+  "n/a on a point without na_if": JSON.stringify({ version: 1, head_sha: head, criteria: criteria.map((c) => c.id === "problem_stated" ? { id: c.id, status: "n/a", evidence: "Not applicable." } : c) }),
 }
+
+// AI-written.
+test("n/a on a point with na_if is accepted", async () => {
+  const answers = criteria.map((c) => c.id === "problem_impact" ? { id: c.id, status: "n/a" as const, evidence: "Not applicable." } : c)
+  const path = await file(JSON.stringify({ version: 1, head_sha: head, criteria: answers }))
+  expect((await Effect.runPromise(collect(path, request))).criteria).toEqual(answers)
+})
 
 for (const [name, content] of Object.entries(invalidCases)) {
   // AI-written.

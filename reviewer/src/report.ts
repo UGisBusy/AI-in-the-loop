@@ -57,9 +57,11 @@ export const validateReport: ValidateReport = (raw, request) =>
       Effect.mapError(() => invalid("invalid report fields")),
     )
     if (report.head_sha !== request.review.head_sha) return yield* invalid("wrong head SHA")
-    const remaining = new Set(request.judge.flatMap((part) => part.points.map((point) => point.id)))
+    const points = new Map(request.judge.flatMap((part) => part.points.map((point) => [point.id, point] as const)))
+    const remaining = new Set(points.keys())
     for (const answer of report.criteria) {
       if (!remaining.delete(answer.id)) return yield* invalid("unexpected or repeated criterion")
+      if (answer.status === "n/a" && points.get(answer.id)?.na_if === undefined) return yield* invalid("n/a without na_if")
     }
     if (remaining.size) return yield* invalid("missing criterion")
     return report
