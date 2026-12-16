@@ -35,7 +35,7 @@ beforeAll(() => {
   const work = join(root, "work")
   sh(`mkdir -p ${work} && cd ${work} && git init -q -b main && printf 'rules\\n' > AGENTS.md && git add -A && git commit -qm base`)
   base = Schema.decodeUnknownSync(Sha)(sh("git rev-parse HEAD", work))
-  sh("git switch -qc feature && printf 'new\\n' > feature.py && git add -A && git commit -qm 'feat: Add the feature' -m 'Body line.'", work)
+  sh("git switch -qc feature && printf 'new\\n' > feature.py && printf 'Größe ✓\\n' > notes.md && git add -A && git commit -qm 'feat: Add the feature' -m 'Body line.'", work)
   head = Schema.decodeUnknownSync(Sha)(sh("git rev-parse HEAD", work))
   sh("git switch -q main && printf 'more rules\\n' >> AGENTS.md && git commit -qam 'docs: More rules'", work)
   trusted = Schema.decodeUnknownSync(Sha)(sh("git rev-parse HEAD", work))
@@ -101,8 +101,24 @@ test("an authorized review judges the head against the trusted rules and merges 
   expect(request.scripted).toHaveLength(3)
   expect(request.linked_issues).toEqual([])
   expect(request.commits).toEqual([{ sha: head, message: "feat: Add the feature\n\nBody line." }])
-  expect(request.diff).toContain("+new")
+  expect(await readFile(join(workDir, "output", "diff.patch"), "utf8")).toContain("+new")
   expect(calls).toHaveLength(1)
+})
+
+// AI-written.
+test("the diff goes byte for byte to diff.patch and stays out of request.json", async () => {
+  const { workDir } = await go(writing(valid))
+  const facts = await Effect.runPromise(diff(freshClone(), base, head, 100_000))
+  expect(facts).toContain("+Größe ✓")
+  expect(await readFile(join(workDir, "output", "diff.patch"))).toEqual(Buffer.from(facts))
+  expect(await Bun.file(join(workDir, "output", "request.json")).json()).not.toHaveProperty("diff")
+})
+
+// AI-written.
+test("a pull request without changes gets an empty diff.patch", async () => {
+  const { result, workDir } = await go(writing(valid), { pr: { baseSha: head } })
+  expect(result.review?.merge_base).toBe(head)
+  expect(await readFile(join(workDir, "output", "diff.patch"))).toEqual(Buffer.alloc(0))
 })
 
 // AI-written.

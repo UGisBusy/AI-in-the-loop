@@ -2,7 +2,7 @@ import { chmod, mkdir, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { Effect } from "effect"
 import { handlers } from "./checks.ts"
-import type { EncodeRequest, ReviewRequest } from "./context.ts"
+import type { EncodeRequest, PullRequestFacts, ReviewRequest } from "./context.ts"
 import type { Criteria } from "./criteria.ts"
 import { commits, diff, fetchPullRequest } from "./facts.ts"
 import { authorize, Forge, type Repository } from "./forge/Forge.ts"
@@ -87,7 +87,7 @@ export const review = (input: ReviewInput) =>
         const mergeBase = yield* fetchPullRequest(input.repoDir, forge.headRef(run.pr), pr.headSha, pr.baseSha)
         const snapshot = yield* materialize(input.repoDir, pr.headSha, mergeBase, paths.candidate, input.bounds)
         yield* checkoutTrusted(input.repoDir, run.trusted_sha, paths.workspace)
-        const request = prepare(input.criteria, handlers, {
+        const facts: PullRequestFacts = {
           repository: run.repository,
           pr: run.pr,
           review: { trusted_sha: run.trusted_sha, base_sha: pr.baseSha, merge_base: mergeBase, head_sha: pr.headSha },
@@ -97,15 +97,15 @@ export const review = (input: ReviewInput) =>
           linked_issues: [],
           diff: yield* diff(input.repoDir, mergeBase, pr.headSha, input.bounds.diffBytes),
           omitted: snapshot.omitted,
-        }, input.prepareWith)
-        return request
+        }
+        return { facts, request: prepare(input.criteria, handlers, facts, input.prepareWith) }
       }),
     )
     lap("snapshot", snapshotStarted)
     if (prepared._tag === "Failure") {
       return result(trigger.author, null, infrastructure(snapshotReason(prepared.failure), prepared.failure.detail))
     }
-    const request = prepared.success
+    const { facts, request } = prepared.success
 
     const written = yield* Effect.result(Effect.tryPromise({
       try: async () => {
@@ -113,6 +113,7 @@ export const review = (input: ReviewInput) =>
         if ((await readdir(paths.output)).length) throw new Error("output directory must be empty")
         await chmod(paths.output, 0o777)
         await Bun.write(join(paths.output, REQUEST_PATH.slice("/output/".length)), input.encodeRequest(request))
+        await Bun.write(join(paths.output, request.diff_path.slice("/output/".length)), facts.diff)
       },
       catch: () => infrastructure("runtime_unavailable", "could not write request"),
     }))

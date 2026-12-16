@@ -16,8 +16,8 @@ export const doubles: Dependencies = {
       ...part, points: part.points.filter(({ id }) => !Object.hasOwn(handlers, id)),
     })),
   }),
-  buildRequest: (facts, judge, scripted) => ({
-    ...facts, version: 1, judge, scripted, candidate_path: "/candidate", report_path: "/output/report.json",
+  buildRequest: ({ diff: _, ...facts }, judge, scripted) => ({
+    ...facts, version: 1, judge, scripted, diff_path: "/output/diff.patch", candidate_path: "/candidate", report_path: "/output/report.json",
     review: { ...facts.review, description_sha256: doubles.descriptionDigest(facts.description) },
   }),
   encodeRequest: (request) => JSON.stringify(request),

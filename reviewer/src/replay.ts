@@ -6,7 +6,7 @@ import type { Report } from "./report.ts"
 import { validateReport } from "./report.ts"
 import { DecodeError, decodeStrict } from "./schema.ts"
 
-const { version, repository, pr, title, description, commits, linked_issues, diff, omitted } = ReviewRequest.fields
+const { version, repository, pr, title, description, commits, linked_issues, omitted } = ReviewRequest.fields
 const { trusted_sha, base_sha, merge_base, head_sha } = ReviewIdentity.fields
 
 export const FrozenContext = Schema.Struct({
@@ -18,7 +18,7 @@ export const FrozenContext = Schema.Struct({
   description,
   commits,
   linked_issues,
-  diff,
+  diff: Schema.String,
   omitted,
 })
 export type FrozenContext = typeof FrozenContext.Type
