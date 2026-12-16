@@ -6,6 +6,9 @@ import { chromium } from "playwright"
 import { assertAlignment, proveAlignment, type Alignment } from "./lib/check-alignment"
 
 const contracts: Alignment[] = [
+  { name: "Review steps", scope: ".steps", members: "h2", equal: ["left", "right", "height"], count: 3 },
+  { name: "Diagram and comment", scope: ".example", members: ".diagram-caption, .review-diagram, .review-comment img", equal: ["left", "right"], count: 3 },
+  { name: "Comment row", scope: ".architecture", members: ".steps section:last-child, .review-comment img", equal: ["top"], count: 2 },
   { name: "Timeline columns", scope: ".timeline", members: "li", equal: ["top", "bottom"], count: 4, gap: "x" },
   { name: "Timeline dates", scope: ".timeline", members: "strong", equal: ["top", "bottom"], count: 4 },
   { name: "Timeline text", scope: ".timeline", members: "p", equal: ["top"], count: 4 },
@@ -93,6 +96,7 @@ try {
 
   await checkPage(210,297)
   await assertAlignment(page, contracts)
+  await proveAlignment(page, contracts, ".review-comment { transform: translateY(8px) }", "Comment row")
   await proveAlignment(page, contracts, ".timeline li:last-child strong { transform: translateY(9px) }", "Timeline dates")
   // AI-authored: negative controls exercise the print gate, independent of ESLint.
   const footer = page.locator(".poster-footer")
