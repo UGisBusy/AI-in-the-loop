@@ -2,14 +2,14 @@
 
 This is the procedure for the CP3 live user tests ([E2](cp3_evidence.md#user-tests)). Each session asks one question: **does a participant write a better PR description after seeing a live Comb review than without one?**
 
-Each participant edits two comparable PR descriptions: one alone, one after a live bot review. We count how many of the draft's four planted faults each final description fixes, and compare. R3 owns the analysis. This document only fixes how we collect the data, so all three sessions are run the same way.
+Each participant edits two comparable PR descriptions: one alone, one after a live bot review. We count how many of the draft's four planted faults each final description fixes, and compare. R3 owns the analysis. This document only fixes how we collect the data, so all four sessions are run the same way.
 
 ## At a glance
 
 | | |
 | --- | --- |
-| Participants | One person outside Group 24 per host, new to the bot and its criteria, with a GitHub account |
-| Hosts and proposed dates | UGisBusy (17 Dec), sohanksome (18 Dec), Daniel (19 Dec), from [cp3_evidence.md](cp3_evidence.md#user-tests) |
+| Participants | One person outside Group 24 per session, new to the bot and its criteria, with a GitHub account |
+| Hosts and dates | UGisBusy hosts P1 and P2, sohanksome hosts P3 and Daniel hosts P4. All four sessions run before 19 Dec. |
 | Format | A 20-minute online video call, plus the time the bot takes to answer. The participant edits on GitHub in their own browser and shares their screen. |
 | Tasks | Task A and Task B below: two small changes from linkedin-mcp-server, each PR opening with a faulty draft description |
 | Conditions | One task **alone**, the other **with bot**. The order and the task that gets the bot rotate between participants. |
@@ -101,58 +101,84 @@ The participant plays the PR author. Paste the brief for each task into the call
 
 Alternate which task gets the bot and which condition comes first:
 
-| Participant | First | Second |
+| Participant (host) | First | Second |
 | --- | --- | --- |
 | P1 (UGisBusy) | Task A, alone | Task B, with bot |
-| P2 (sohanksome) | Task B, alone | Task A, with bot |
-| P3 (Daniel) | Task A, with bot | Task B, alone |
-| P4 (spare, if anyone runs a fourth session) | Task B, with bot | Task A, alone |
+| P2 (UGisBusy) | Task B, alone | Task A, with bot |
+| P3 (sohanksome) | Task A, with bot | Task B, alone |
+| P4 (Daniel) | Task B, with bot | Task A, alone |
 
-A participant who sees the bot first may carry what they learned into the second task. The rotation spreads that effect across tasks, but three sessions can't remove it, so R3 should report it as a limit.
+A participant who sees the bot first may carry what they learned into the second task. The rotation spreads that effect across tasks, but four sessions can't remove it, so R3 should report it as a limit.
 
 ## Build the test repository
 
-The sessions run in a private copy of linkedin-mcp-server, so nothing is posted on the real project. Build it once, before any session. The E1 owner (UGisBusy) does this, with Daniel for the live sign-in.
+The sessions run in a private copy of linkedin-mcp-server, so nothing is posted on the real project. **Each host builds their own test repository** before their first session, owns it and signs in with their own Claude subscription. UGisBusy runs P1 and P2 in one repository.
 
-**1. Create the repository.** Create a new private repository and fill it from linkedin-mcp-server's `main`, without the upstream GitHub Actions. GitHub can't make a private fork of a public repository, so this is a plain copy. linkedin-mcp-server is Apache-2.0 licensed.
+Environments in a private repository need GitHub Pro on the owner's account. The GitHub Student Developer Pack includes it. Check this before you start.
+
+**1. Create the repository.** Create a new private repository and fill it from linkedin-mcp-server's `main`, without the upstream GitHub Actions and code owners. GitHub can't make a private fork of a public repository, so this is a plain copy. linkedin-mcp-server is Apache-2.0 licensed.
 
 ```bash
 gh repo create <owner>/<test-repo> --private
 git clone https://github.com/stickerdaniel/linkedin-mcp-server.git
 cd linkedin-mcp-server
 git remote add test https://github.com/<owner>/<test-repo>.git
-git rm -r -q .github/workflows
-git commit -m "chore: Remove upstream workflows"
+git rm -r -q .github/workflows .github/CODEOWNERS
+git commit -m "chore: Remove upstream workflows and code owners"
 git push test HEAD:main
 ```
 
-**2. Install the reviewer.** On `main`, install the reviewer in live mode, following `reviewer/templates/github/README.md`: add its `.github/workflows/review.yml` and `.prq/config.toml`, and copy `reviewer/templates/criteria.json` unchanged to `.prq/criteria.json`. The reviewer runs on `/review` comments, which always use the workflow and criteria on `main`. Daniel sets the `PRQ_LIVE_AUTH` secret. Check that the *Actions* tab lists only the review workflow.
+Upstream's `CODEOWNERS` names stickerdaniel for every file, so without this step each task PR would ask Daniel for a review.
 
-**3. Add the team.** Add all four team members as collaborators. The three hosts need write permission, so they can comment `/review`. heyvrann needs read permission, to check the results for R3.
+**2. Install the reviewer.** Every host installs the same reviewer commit, so all sessions test the same bot. The E1 owner (UGisBusy) picks a commit on the team repository's `main` that includes N2, N4 and N8, and shares its SHA. N4 is [#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52); wait until it is merged. In a clean checkout of that commit, follow `reviewer/templates/github/README.md`: run the replay check, then generate `dist/review.yml`, which pins the workflow to that commit. On the test repository's `main`:
 
-**4. Open two issues**, titled as in the [briefs](#participant-briefs). Note their numbers in the briefs.
+- copy `dist/review.yml` to `.github/workflows/review.yml`
+- copy `reviewer/templates/criteria.json` unchanged to `.prq/criteria.json`
+- add `.prq/config.toml` with the contents from the guide
 
-**5. Create the task branches.** In the same clone:
+The reviewer runs on `/review` comments, which always use the workflow and criteria on `main`. Check that the *Actions* tab lists only *prq review*.
+
+**3. Create the `prq` environment.** In *Settings → Environments*, create `prq`:
+
+- Add the variable `PRQ_MODE` with the value `mock`.
+- Under *Deployment branches*, allow only `main`. The review job runs from `main`, so only it can read the environment's secret. A workflow pushed to another branch can't.
+- Don't add required reviewers, or every `/review` waits for an approval.
+
+**4. Add heyvrann** as a collaborator, to check the results for R3. In a repository owned by a personal account every collaborator gets write permission, so read-only access isn't possible. Don't add the host who scores your sessions: the PRs show which description had the bot, and scoring is blind.
+
+**5. Open two issues**, titled as in the [briefs](#participant-briefs), before any PR. Issues and PRs share one numbering, so every repository then has the Task A issue as #1 and the Task B issue as #2. Note the numbers in the briefs.
+
+**6. Check a review.** Open a scratch PR and comment `/review`. In mock mode, the bot's comment marks each judged point as a synthetic pass. Then set `PRQ_MODE` to `live`, add your sign-in as in [live sign-in](#live-sign-in) and comment `/review` again. A real review should appear. Delete the secret afterwards and close the scratch PR. Leave `PRQ_MODE` on `live` until your last session, then set it back to `mock`.
+
+**7. Create the task branches.** In the same clone:
 
 ```bash
 git fetch origin pull/1561/head:src-a pull/1530/head:src-b
 git switch -c task-a-base 60774298f2a5e3b902df7268e76930e40921892e
-git rm -r -q .github/workflows && git commit -m "chore: Remove upstream workflows"
+git rm -r -q .github/workflows .github/CODEOWNERS
+git commit -m "chore: Remove upstream workflows and code owners"
 git switch -c task-a && git merge --squash src-a && git commit -m "feat: add pagination to search_people tool"
 git switch -c task-b-base 93158aaedb0a99f83ea620b225606501f300bae8
-git rm -r -q .github/workflows && git commit -m "chore: Remove upstream workflows"
+git rm -r -q .github/workflows .github/CODEOWNERS
+git commit -m "chore: Remove upstream workflows and code owners"
 git switch -c task-b && git merge --squash src-b && git commit -m "feat(feed): Add max_scrolls to get_feed"
 git push test task-a-base task-a task-b-base task-b
 ```
 
-Each task is one commit on its own base branch, so both PRs look alike and show only the task's diff (+128 / −4 and +162 / −14), even though `main` already has newer code. The base branches drop the upstream workflows too: a PR runs the workflows on its own branches, so otherwise the upstream CI would run on every participant's PR.
+Each task is one commit on its own base branch, so both PRs look alike and show only the task's diff (+128 / −4 and +162 / −14), even though `main` already has newer code. The base branches drop the upstream workflows and code owners too: a PR runs the workflows and reads the code owners on its own branches, so otherwise the upstream CI would run on every participant's PR.
+
+### Live sign-in
+
+The reviewer accepts one short-lived Claude OAuth file for CLIProxyAPI 8.1.8, as described under *Live mode* in `reviewer/templates/github/README.md`. Its `expired` time must be later than the end of the session, and `refresh_token` must be empty or left out. Daniel made this file for the spike's live run; ask him for the steps.
+
+Right before each session, the host makes the file, encodes it with `base64 -w0 claude.json` and adds the result as the secret `PRQ_LIVE_AUTH` of the `prq` environment. Right after the session, they delete the secret. Only the repository owner can set environment secrets, so this works only in your own repository.
 
 ## Before the first session
 
-The E1 owner (UGisBusy) prepares this:
+Each host prepares this in their own test repository:
 
-- [ ] **Prototype check passed.** Write down the reviewer commit the test repository runs (`PRQ_SOURCE_SHA` in its workflow).
-- [ ] **Test repository built**, as in [build the test repository](#build-the-test-repository).
+- [ ] **Prototype check passed.** Write down the reviewer commit your test repository runs (`PRQ_SOURCE_SHA` in its workflow). It must match the other hosts'.
+- [ ] **Test repository built**, as in [build the test repository](#build-the-test-repository), including the review check in step 6.
 - [ ] **Participant access.** A day before each session, ask for the participant's GitHub username and invite them to the test repository with write permission, so they can edit PR descriptions. Check that they accepted. Remove their access after the session.
 - [ ] **A fresh pair of PRs for each participant.** GitHub shows a description's edit history and the bot's earlier comment to everyone, so never reuse a PR. For each participant `Pn`, push a copy of both task branches:
 
@@ -169,7 +195,7 @@ The E1 owner (UGisBusy) prepares this:
 
 Run the session as an online video call in any app with screen sharing. The participant edits on GitHub in their own browser, signed in to their own account, and shares their screen so the host can watch and time the edits. The host comments `/review` from their own account. Don't record the call; the host takes notes.
 
-The participant's GitHub username appears in each PR's edit history. The test repository is private, so only the team can see it. Anonymize the data we keep instead: the results sheet uses only participant codes, never names or usernames.
+The participant's GitHub username appears in each PR's edit history. The test repository is private, so only its host and heyvrann can see it. Anonymize the data we keep instead: the results sheet uses only participant codes, never names or usernames.
 
 | Time | Step |
 | --- | --- |
@@ -209,9 +235,9 @@ Also note whether the edit **broke something** the draft had right, such as a ne
   | Session | Host | Scorer |
   | --- | --- | --- |
   | P1 | UGisBusy | sohanksome |
-  | P2 | sohanksome | Daniel |
-  | P3 | Daniel | UGisBusy |
-  | P4 (spare) | whoever runs it | any other host |
+  | P2 | UGisBusy | sohanksome |
+  | P3 | sohanksome | Daniel |
+  | P4 | Daniel | UGisBusy |
 
   With one scorer per description, R3 should report that each was scored blind by a single scorer.
 - **Not with the bot.** The bot's own verdicts don't count as scores. Otherwise the with-bot condition would be graded by the same tool that helped write it.
@@ -220,7 +246,7 @@ Also note whether the edit **broke something** the draft had right, such as a ne
 
 Copy one block per session. Use only participant codes, never names.
 
-The test repository is private, so the sheet has no links. Keep the test repository in place until 22 Dec, so the team can still check the PRs and review runs while R3 is written.
+The test repository is private, so the sheet has no links. Each host keeps their test repository in place until 22 Dec, so the host and heyvrann can still check the PRs and review runs while R3 is written.
 
 ```markdown
 ### Session Pn

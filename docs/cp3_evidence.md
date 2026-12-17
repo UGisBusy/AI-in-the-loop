@@ -51,7 +51,7 @@ At **12:00 on 16 Dec**, the team checks the following. Daniel records the outcom
 
 **E1, UGisBusy:** Merge the procedure before the first session. Prepare two comparable incomplete PR descriptions, the same scoring rules and a results sheet. Alternate which task gets the bot and which goes first. Record the tested commit.
 
-**E2, one external participant per host:** Proposed dates are UGisBusy on 17 Dec, sohanksome on 18 Dec and Daniel on 19 Dec. Allow 20 minutes each. The participant edits one description alone and another after seeing a live bot review. Have the participant operate the tool, not just read a screenshot. Arrange a maintainer to authorize the review where required. Keep anonymized before/after edits, elapsed time, clarification questions, criteria met and disputed suggestions. Record failed attempts too.
+**E2, one external participant per host:** Run all sessions before 19 Dec. Allow 20 minutes each. The participant edits one description alone and another after seeing a live bot review. Have the participant operate the tool, not just read a screenshot. Arrange a maintainer to authorize the review where required. Keep anonymized before/after edits, elapsed time, clarification questions, criteria met and disputed suggestions. Record failed attempts too.
 
 **E3, Daniel:** By 19 Dec at 18:00, count actual contributor PRs reviewed, requests made, requests addressed by a contributor commit and suggestions judged wrong. Link permitted evidence, state the denominator and observation period, and distinguish no response from missing data. If no authorized live evidence exists, report that gap. Do not infer contributor behavior from a mock.
 
