@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "head_sha": "4444444444444444444444444444444444444444",
+  "criteria": [
+    {
+      "id": "problem_stated",
+      "status": "fail",
+      "title": "The description states no problem",
+      "evidence": "Reconstructed: the Summary holds only the template placeholder, so nothing says what was wrong or missing before.",
+      "fix": "Say what was missing before this change, for example that the HTTP transport had no authentication."
+    },
+    {
+      "id": "problem_impact",
+      "status": "n/a",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave n/a, matching the CP2 label."
+    },
+    {
+      "id": "problem_issue_link",
+      "status": "fail",
+      "title": "The description links no issue",
+      "evidence": "Reconstructed: the description names no issue as #N or as an issue URL.",
+      "fix": "Link the issue this PR closes or works on, for example 'Closes #N'."
+    },
+    {
+      "id": "summary_what",
+      "status": "n/a",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave n/a, matching the CP2 label."
+    },
+    {
+      "id": "summary_matches_diff",
+      "status": "n/a",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave n/a, matching the CP2 label."
+    },
+    {
+      "id": "verification_how",
+      "status": "n/a",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave n/a, matching the CP2 label."
+    },
+    {
+      "id": "verification_tests",
+      "status": "pass",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave pass, matching the CP2 label."
+    },
+    {
+      "id": "verification_media",
+      "status": "n/a",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave n/a, matching the CP2 label."
+    },
+    {
+      "id": "prompt_matches",
+      "status": "n/a",
+      "evidence": "Reconstructed: round 2 of the C5 prompt suite gave n/a, matching the CP2 label."
+    }
+  ]
+}
