@@ -166,12 +166,13 @@ const startSidecar = ({ access, executable, model, budget }: Inference) =>
             if (response.ok && login) {
               const models = Schema.Struct({ data: Schema.Array(Schema.Struct({ id: Schema.String })) })
               const available = Schema.decodeUnknownSync(models)(await response.json())
-              if (!available.data.some(({ id }) => id === model)) throw unavailable()
-              return
+              if (available.data.some(({ id }) => id === model)) return
+              if (available.data.length > 0) throw unavailable()
+            } else {
+              await response.body?.cancel()
+              if (response.ok) return
+              break
             }
-            await response.body?.cancel()
-            if (response.ok) return
-            break
           }
           await Bun.sleep(50)
         }

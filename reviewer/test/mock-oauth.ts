@@ -28,11 +28,12 @@ Schema.decodeUnknownSync(Schema.Struct({
   type: Schema.Literal("claude"), email: Schema.Literal("fixture@example.invalid"),
   access_token: Schema.Literal("synthetic-value"), expired: Schema.String,
 }), { onExcessProperty: "error" })(await Bun.file(login).json())
+const loadedAt = Date.now() + 200
 Bun.serve({
   hostname: config.server.host, port: config.server.port,
   fetch(request) {
     if (request.headers.get("authorization") !== "Bearer " + config.access["api-keys"][0]) return new Response(null, { status: 401 })
-    if (new URL(request.url).pathname === "/v1/models") return Response.json({ data: [{ id: "test-model" }] })
+    if (new URL(request.url).pathname === "/v1/models") return Response.json({ data: Date.now() < loadedAt ? [] : [{ id: "test-model" }] })
     return Response.json({ home: process.cwd(), pid: process.pid, usage: { input_tokens: 2, output_tokens: 1 } })
   },
 })
