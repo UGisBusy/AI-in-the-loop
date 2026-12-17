@@ -1,4 +1,6 @@
-export type MockMode = "json" | "stream" | "stream-multiline" | "stream-cache" | "stream-no-terminal" | "stream-large" | "no-usage" | "rate-limited" | "partial-usage"
+export type MockMode = "json" | "stream" | "stream-multiline" | "stream-cache" | "stream-no-terminal" | "stream-large" | "stream-quiet" | "no-usage" | "rate-limited" | "partial-usage"
+
+export const QUIET_MS = 13_000
 
 export type Received = {
   readonly path: string
@@ -8,11 +10,12 @@ export type Received = {
   readonly body: unknown
 }
 
-const sse = (chunks: ReadonlyArray<string>, delayMs: number) =>
+const sse = (chunks: ReadonlyArray<string>, delayMs: number, quietMs: number) =>
   new ReadableStream<Uint8Array>({
     async start(controller) {
-      for (const chunk of chunks) {
+      for (const [index, chunk] of chunks.entries()) {
         controller.enqueue(new TextEncoder().encode(chunk))
+        if (index === 0 && quietMs > 0) await Bun.sleep(quietMs)
         if (delayMs > 0) await Bun.sleep(delayMs)
       }
       controller.close()
@@ -26,6 +29,7 @@ export const startMockProvider = (mode: () => MockMode, delayMs = 0) => {
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
+    idleTimeout: 0,
     async fetch(request) {
       const raw = await request.text()
       received.push({
@@ -57,7 +61,7 @@ export const startMockProvider = (mode: () => MockMode, delayMs = 0) => {
       if (m === "stream-multiline") {
         chunks.splice(-1, 1, 'event: message_stop\r\ndata: {"type":\r\n', 'data: "message_stop"}\r\n\r\n')
       }
-      return new Response(sse(chunks, delayMs), { headers: { "content-type": "text/event-stream" } })
+      return new Response(sse(chunks, delayMs, m === "stream-quiet" ? QUIET_MS : 0), { headers: { "content-type": "text/event-stream" } })
     },
   })
   return { server, received, url: `http://127.0.0.1:${server.port}` }
