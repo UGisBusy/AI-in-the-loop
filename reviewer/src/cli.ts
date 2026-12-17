@@ -52,7 +52,8 @@ const repository = (repo: string) => {
 const github = Effect.gen(function* () {
   const token = yield* Config.Redacted("GITHUB_TOKEN")
   const apiBase = yield* Config.String("GITHUB_API_URL").pipe(Config.withDefault("https://api.github.com"))
-  return layerGitHub({ token: Redacted.value(token), apiBase })
+  const serverUrl = yield* Config.String("GITHUB_SERVER_URL").pipe(Config.withDefault("https://github.com"))
+  return layerGitHub({ token: Redacted.value(token), apiBase, serverUrl })
 })
 
 const text = (path: string) => Effect.promise(() => Bun.file(path).text())

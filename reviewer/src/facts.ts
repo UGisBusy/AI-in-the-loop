@@ -3,9 +3,9 @@ import type { Commit } from "./context.ts"
 import { Sha, decodeStrict } from "./schema.ts"
 import { git, SnapshotError, verifyHead } from "./snapshot.ts"
 
-export const fetchPullRequest = (repo: string, headRef: string, head: Sha, base: Sha) =>
+export const fetchPullRequest = (repo: string, headRef: string, env: Readonly<Record<string, string>>, head: Sha, base: Sha) =>
   Effect.gen(function* () {
-    yield* git(repo, ["fetch", "--quiet", "--no-tags", "origin", `+${headRef}:refs/prq/head`, base])
+    yield* git(repo, ["fetch", "--quiet", "--no-tags", "origin", `+${headRef}:refs/prq/head`, base], undefined, env)
     yield* verifyHead(repo, "refs/prq/head", head)
     yield* git(repo, ["cat-file", "-e", `${base}^{commit}`])
     const mergeBase = (yield* git(repo, ["merge-base", base, head])).toString("utf8").trim()

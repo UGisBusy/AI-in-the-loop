@@ -84,7 +84,7 @@ export const review = (input: ReviewInput) =>
     const snapshotStarted = Date.now()
     const prepared = yield* Effect.result(
       Effect.gen(function* () {
-        const mergeBase = yield* fetchPullRequest(input.repoDir, forge.headRef(run.pr), pr.headSha, pr.baseSha)
+        const mergeBase = yield* fetchPullRequest(input.repoDir, forge.headRef(run.pr), forge.fetchEnv, pr.headSha, pr.baseSha)
         const snapshot = yield* materialize(input.repoDir, pr.headSha, mergeBase, paths.candidate, input.bounds)
         yield* checkoutTrusted(input.repoDir, run.trusted_sha, paths.workspace)
         const facts: PullRequestFacts = {

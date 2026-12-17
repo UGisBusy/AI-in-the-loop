@@ -24,7 +24,7 @@ const PermissionJson = Schema.Struct({
 
 const MAX_PAGES = 50
 
-export type GitHubOptions = { readonly token: string; readonly apiBase?: string }
+export type GitHubOptions = { readonly token: string; readonly apiBase?: string; readonly serverUrl?: string }
 
 const toComment = (json: typeof CommentJson.Type): Comment => ({
   id: String(json.id),
@@ -141,6 +141,12 @@ export const makeGitHub = (options: GitHubOptions) => {
       ),
 
     headRef: (pr) => `refs/pull/${pr}/head`,
+
+    fetchEnv: {
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: `http.${new URL(options.serverUrl ?? "https://github.com").origin}/.extraheader`,
+      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${options.token}`).toString("base64")}`,
+    },
   })
 }
 
