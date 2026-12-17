@@ -218,13 +218,13 @@ const render = (comment: ReviewComment, layout: Layout): string => {
   for (const priority of PRIORITIES) {
     const group = shown.filter(({ point }) => point.priority === priority)
     if (group.length === 0) continue
-    lines.push(BADGES[priority], "")
+    lines.push("<br/>", BADGES[priority], "")
     for (const { part, point, result } of group) {
       lines.push(
         `${icon(point.priority)} **${inline(result.title)}** &nbsp;<code>${html(part.title)}</code>`,
         `> ${inline(result.evidence)}`,
         ">",
-        `> **Fix:** ${inline(result.fix)}`,
+        `> <kbd>Fix</kbd> ${inline(result.fix)}`,
         "",
       )
     }

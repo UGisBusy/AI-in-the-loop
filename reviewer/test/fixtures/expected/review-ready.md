@@ -6,17 +6,18 @@
 
 <code>⬢ 0 stings</code>&nbsp; <code>⬡ 2 polish</code>&nbsp; <code>11 of 12 checks apply</code>
 
+<br/>
 <img src="https://img.shields.io/badge/P3-Polish-6E7781?style=flat-square" height="20" alt="P3 Polish">
 
 ⬡ **Say who needs `feature_d()`** &nbsp;<code>Problem</code>
 > You say `demo` lacks `feature_d()`, but not who needs it.
 >
-> **Fix:** Name them, for example the demo command that will call it.
+> <kbd>Fix</kbd> Name them, for example the demo command that will call it.
 
 ⬡ **Link the issue this PR closes** &nbsp;<code>Problem</code>
 > The description links no issue.
 >
-> **Fix:** Add `Closes #N` or the issue URL.
+> <kbd>Fix</kbd> Add `Closes #N` or the issue URL.
 
 <details>
 <summary><b>Prompt for your coding agent</b></summary>
