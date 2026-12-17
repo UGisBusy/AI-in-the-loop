@@ -6,6 +6,7 @@
 
 <code>⬢ 4 stings</code>&nbsp; <code>⬡ 2 polish</code>&nbsp; <code>10 of 12 checks apply</code>
 
+<br/>
 <img src="https://img.shields.io/badge/P1-Fix_first-CF222E?style=flat-square" height="20" alt="P1 Fix first">
 
 ⬢ **The Summary describes a different change** &nbsp;<code>Summary</code>
@@ -18,6 +19,7 @@
 >
 > **Fix:** Ask for `feature_d()` in `demo/feature_d.py` instead.
 
+<br/>
 <img src="https://img.shields.io/badge/P2-Before_merge-BF8700?style=flat-square" height="20" alt="P2 Before merge">
 
 ⬢ **There is no Verification section** &nbsp;<code>Verification</code>
@@ -30,6 +32,7 @@
 >
 > **Fix:** Add a test that calls `feature_d()` and asserts that it returns 1.
 
+<br/>
 <img src="https://img.shields.io/badge/P3-Polish-6E7781?style=flat-square" height="20" alt="P3 Polish">
 
 ⬡ **Say who runs into the wrapped row** &nbsp;<code>Problem</code>

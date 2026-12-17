@@ -6,6 +6,7 @@
 
 <code>⬢ 0 stings</code>&nbsp; <code>⬡ 2 polish</code>&nbsp; <code>11 of 12 checks apply</code>
 
+<br/>
 <img src="https://img.shields.io/badge/P3-Polish-6E7781?style=flat-square" height="20" alt="P3 Polish">
 
 ⬡ **Say who needs `feature_d()`** &nbsp;<code>Problem</code>
