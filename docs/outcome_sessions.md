@@ -86,7 +86,7 @@ The participant plays the PR author. Paste the brief for each task into the call
 - **What changed:** a new optional `page` parameter, counted from 1. If it's left out, LinkedIn returns the first page. The tool (`linkedin_mcp_server/tools/person.py`) passes it through `LinkedInExtractor` to `build_people_search_url`, which adds `&page=N` to the search URL. The README's tool table now says results come one page at a time.
 - **Tests:** new tests in `tests/test_tools.py`, `tests/linkedin/test_search_urls.py` and `tests/linkedin/test_person.py`. The contract fixtures `facade-contract.json` and `tools.json` are regenerated.
 - **Checks you ran:** the full test suite passed. By hand, `page=1` and `page=2` with the same keywords returned different people.
-- **Issue:** the Task A issue in the test repository, "search_people only returns the first page".
+- **Issue:** #1 in the test repository, "search_people only returns the first page".
 
 **Task B: `max_scrolls` for `get_feed`**
 
@@ -95,7 +95,7 @@ The participant plays the PR author. Paste the brief for each task into the call
 - **What changed:** a new optional `max_scrolls` parameter, from 1 to 12, default 12. The tool (`linkedin_mcp_server/tools/feed.py`) passes it through `LinkedInExtractor.extract_feed` to the feed reader's scroll loop, the same way `get_company_posts` already takes `max_scrolls`.
 - **Tests:** new tests in `tests/linkedin/test_feed.py`, `tests/test_tools.py`, `tests/linkedin/test_facade_results.py` and `tests/linkedin/test_facade_structure.py`. The contract fixtures are regenerated and a changelog fragment is added.
 - **Checks you ran:** the full test suite passed. By hand, `max_scrolls=3` returned sooner and with fewer posts than the default.
-- **Issue:** the Task B issue in the test repository, "get_feed always scrolls 12 times".
+- **Issue:** #2 in the test repository, "get_feed always scrolls 12 times".
 
 ## Rotation
 
@@ -114,7 +114,9 @@ A participant who sees the bot first may carry what they learned into the second
 
 The sessions run in a private copy of linkedin-mcp-server, so nothing is posted on the real project. **Each host builds their own test repository** before their first session, owns it and signs in with their own Claude subscription. UGisBusy runs P1 and P2 in one repository.
 
-Environments in a private repository need GitHub Pro on the owner's account. The GitHub Student Developer Pack includes it. Check this before you start.
+GitHub's documentation says environments in private repositories need a paid plan. On 17 Dec, UGisBusy's free account could still create the `prq` environment in step 3 with a branch rule and a secret. If yours can't, tell the team before you go on.
+
+The commands work in Bash (Linux, macOS, Git Bash) and in Windows PowerShell, unless a step gives separate versions.
 
 **1. Create the repository.** Create a new private repository and fill it from linkedin-mcp-server's `main`, without the upstream GitHub Actions and code owners. GitHub can't make a private fork of a public repository, so this is a plain copy. linkedin-mcp-server is Apache-2.0 licensed.
 
@@ -130,7 +132,7 @@ git push test HEAD:main
 
 Upstream's `CODEOWNERS` names stickerdaniel for every file, so without this step each task PR would ask Daniel for a review.
 
-**2. Install the reviewer.** Every host installs the same reviewer commit, so all sessions test the same bot. The E1 owner (UGisBusy) picks a commit on the team repository's `main` that includes N2, N4 and N8, and shares its SHA. N4 is [#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52); wait until it is merged. In a clean checkout of that commit, follow `reviewer/templates/github/README.md`: run the replay check, then generate `dist/review.yml`, which pins the workflow to that commit. On the test repository's `main`:
+**2. Install the reviewer.** Every host installs the same reviewer commit, so all sessions test the same bot. The E1 owner (UGisBusy) picks a commit on the team repository's `main` that includes N2, N4, N8 and the CLIProxyAPI fix from [#54](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/54), and shares its SHA. Wait until #54 is merged: on earlier commits such as `9108beb`, every live review ends with `runtime_unavailable`. In a clean checkout of that commit, follow `reviewer/templates/github/README.md`: run the replay check, then generate `dist/review.yml`, which pins the workflow to that commit. On the test repository's `main`:
 
 - copy `dist/review.yml` to `.github/workflows/review.yml`
 - copy `reviewer/templates/criteria.json` unchanged to `.prq/criteria.json`
@@ -146,39 +148,108 @@ The reviewer runs on `/review` comments, which always use the workflow and crite
 
 **4. Add heyvrann** as a collaborator, to check the results for R3. In a repository owned by a personal account every collaborator gets write permission, so read-only access isn't possible. Don't add the host who scores your sessions: the PRs show which description had the bot, and scoring is blind.
 
-**5. Open two issues**, titled as in the [briefs](#participant-briefs), before any PR. Issues and PRs share one numbering, so every repository then has the Task A issue as #1 and the Task B issue as #2. Note the numbers in the briefs.
+**5. Open two issues**, titled as in the [briefs](#participant-briefs), before any PR. Issues and PRs share one numbering, so every repository then has the Task A issue as #1 and the Task B issue as #2, the numbers the briefs give.
 
-**6. Check a review.** Open a scratch PR and comment `/review`. In mock mode, the bot's comment marks each judged point as a synthetic pass. Then set `PRQ_MODE` to `live`, add your sign-in as in [live sign-in](#live-sign-in) and comment `/review` again. A real review should appear. Delete the secret afterwards and close the scratch PR. Leave `PRQ_MODE` on `live` until your last session, then set it back to `mock`.
-
-**7. Create the task branches.** In the same clone:
+**6. Create the task branches.** In the same clone:
 
 ```bash
 git fetch origin pull/1561/head:src-a pull/1530/head:src-b
 git switch -c task-a-base 60774298f2a5e3b902df7268e76930e40921892e
 git rm -r -q .github/workflows .github/CODEOWNERS
 git commit -m "chore: Remove upstream workflows and code owners"
-git switch -c task-a && git merge --squash src-a && git commit -m "feat: add pagination to search_people tool"
+git switch -c task-a
+git merge --squash src-a
+git commit -m "feat: add pagination to search_people tool"
 git switch -c task-b-base 93158aaedb0a99f83ea620b225606501f300bae8
 git rm -r -q .github/workflows .github/CODEOWNERS
 git commit -m "chore: Remove upstream workflows and code owners"
-git switch -c task-b && git merge --squash src-b && git commit -m "feat(feed): Add max_scrolls to get_feed"
+git switch -c task-b
+git merge --squash src-b
+git commit -m "feat(feed): Add max_scrolls to get_feed"
 git push test task-a-base task-a task-b-base task-b
+git switch main
 ```
 
 Each task is one commit on its own base branch, so both PRs look alike and show only the task's diff (+128 / −4 and +162 / −14), even though `main` already has newer code. The base branches drop the upstream workflows and code owners too: a PR runs the workflows and reads the code owners on its own branches, so otherwise the upstream CI would run on every participant's PR.
 
+**7. Check a review on the drafts.** Push trial copies of both task branches:
+
+```bash
+git push test task-a:refs/heads/task-a-trial task-b:refs/heads/task-b-trial
+```
+
+Open the Task A PR from `task-a-trial` against `task-a-base`, and the Task B PR from `task-b-trial` against `task-b-base`, with the titles above and the starting drafts as their bodies. `gh pr create --body-file <file>` keeps upstream's PR template out of the body.
+
+Comment `/review` on both. In mock mode, the bot's comment marks each judged point as a synthetic pass. Then set `PRQ_MODE` to `live`, add your sign-in as in [live sign-in](#live-sign-in) and comment `/review` on both again. A run takes about two minutes. If no run appears under *Actions* within a minute, comment `/review` again.
+
+In the live runs on 17 Dec, both PRs failed exactly the four planted faults, and Task A also `verification_media` as polish. `problem_impact` was n/a and `verification_tests` passed. If your reviews differ, tell the team before your first session.
+
+Afterwards, delete the secret, close both trial PRs and never give them to a participant. Leave `PRQ_MODE` on `live` until your last session, then set it back to `mock`.
+
 ### Live sign-in
 
-The reviewer accepts one short-lived Claude OAuth file for CLIProxyAPI 8.1.8, as described under *Live mode* in `reviewer/templates/github/README.md`. Its `expired` time must be later than the end of the session, and `refresh_token` must be empty or left out. Daniel made this file for the spike's live run; ask him for the steps.
+Each host uses their own Claude subscription. The reviewer accepts one short-lived Claude OAuth file for CLIProxyAPI 8.1.8, as described under *Live mode* in `reviewer/templates/github/README.md`: `type`, `access_token`, `expired` and an empty `refresh_token`. The access token lasts about 8 hours (`expired` is 8 h after the login), so make the file shortly before the session. Only the repository owner can set environment secrets, so this works only in your own repository.
 
-Right before each session, the host makes the file, encodes it with `base64 -w0 claude.json` and adds the result as the secret `PRQ_LIVE_AUTH` of the `prq` environment. Right after the session, they delete the secret. Only the repository owner can set environment secrets, so this works only in your own repository.
+**1. Get CLIProxyAPI 8.1.8** once. Download the archive for your system from its [release](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.8), check it against `checksums.txt`, unpack it, and copy `config.example.yaml` to `config.yaml` next to the program. In Windows PowerShell:
+
+```powershell
+gh release download v8.1.8 --repo router-for-me/CLIProxyAPI --pattern 'CLIProxyAPI_8.1.8_windows_amd64.zip' --pattern checksums.txt
+(Get-FileHash CLIProxyAPI_8.1.8_windows_amd64.zip -Algorithm SHA256).Hash   # compare with checksums.txt
+Expand-Archive CLIProxyAPI_8.1.8_windows_amd64.zip -DestinationPath .
+Copy-Item config.example.yaml config.yaml
+```
+
+**2. Log in** with your Claude subscription. It opens the browser and saves the login as `claude-<id>-<email>.json` in `~/.cli-proxy-api`. That file holds your refresh token, so it stays on your computer.
+
+```bash
+./cli-proxy-api -config config.yaml -claude-login           # Linux, macOS
+.\cli-proxy-api.exe -config .\config.yaml -claude-login      # Windows PowerShell
+```
+
+**3. Keep only the four fields** the reviewer accepts, with an empty `refresh_token`, in `claude.json`:
+
+```bash
+bun -e 'const d = await Bun.file(process.argv[1]).json(); console.log(JSON.stringify({ type: "claude", access_token: d.access_token, expired: d.expired, refresh_token: "" }))' <path to claude-…json> > claude.json
+```
+
+In Windows PowerShell, `>` writes UTF-16 and inner double quotes get lost, so let Bun write the file:
+
+```powershell
+$login = (Get-ChildItem $HOME\.cli-proxy-api\claude-*.json | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+bun -e "const d = await Bun.file(process.argv[1]).json(); await Bun.write('claude.json', JSON.stringify({ type: 'claude', access_token: d.access_token, expired: d.expired, refresh_token: '' }))" $login
+```
+
+**4. Set the secret right before the session.** Encode the file on one line and save it as `PRQ_LIVE_AUTH` in the `prq` environment:
+
+```bash
+base64 -w0 claude.json     # Linux, Git Bash
+base64 -i claude.json      # macOS
+gh secret set PRQ_LIVE_AUTH --env prq -R <owner>/<test-repo>   # then paste the line
+```
+
+```powershell
+$b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\claude.json"))
+gh secret set PRQ_LIVE_AUTH --env prq -R <owner>/<test-repo> --body $b64
+Remove-Variable b64
+```
+
+A wrong or expired file makes the review end with `unauthorized`.
+
+**5. Right after the session,** delete the secret and the file:
+
+```bash
+gh secret delete PRQ_LIVE_AUTH --env prq -R <owner>/<test-repo>
+rm claude.json      # Remove-Item claude.json in PowerShell
+```
+
+These steps are Daniel's. UGisBusy tested the Windows PowerShell versions on 17 Dec.
 
 ## Before the first session
 
 Each host prepares this in their own test repository:
 
 - [ ] **Prototype check passed.** Write down the reviewer commit your test repository runs (`PRQ_SOURCE_SHA` in its workflow). It must match the other hosts'.
-- [ ] **Test repository built**, as in [build the test repository](#build-the-test-repository), including the review check in step 6.
+- [ ] **Test repository built**, as in [build the test repository](#build-the-test-repository), including the review check in step 7.
 - [ ] **Participant access.** A day before each session, ask for the participant's GitHub username and invite them to the test repository with write permission, so they can edit PR descriptions. Check that they accepted. Remove their access after the session.
 - [ ] **A fresh pair of PRs for each participant.** GitHub shows a description's edit history and the bot's earlier comment to everyone, so never reuse a PR. For each participant `Pn`, push a copy of both task branches:
 
@@ -188,6 +259,7 @@ Each host prepares this in their own test repository:
   ```
 
   Replace `pn` with the participant code. Open the Task A PR from `task-a-pn` against `task-a-base`, and the Task B PR from `task-b-pn` against `task-b-base`, with the title above and its task's starting draft as the body.
+- [ ] **Live mode on.** Right before each session, check that `PRQ_MODE` is `live` and `PRQ_LIVE_AUTH` is set. A mock review looks like a real one with every check met.
 - [ ] **Scorer.** One of the other hosts scores each session, as in [scoring](#scoring).
 - [ ] **Pilot.** One host runs the whole session once with a teammate, to check the timing and the test repository. The pilot doesn't count as a result.
 
@@ -212,7 +284,7 @@ The participant's GitHub username appears in each PR's edit history. The test re
 - Time only the editing. In the with-bot condition, start the clock when the review comment appears. Record the time spent waiting for it separately.
 - Don't trigger a second review after the participant's edits. One review per session keeps the conditions comparable.
 
-**When the bot fails:** if the review doesn't appear within 5 minutes, or it shows the failure notice, record the reason, then comment `/review` once more. If the second try also fails, the participant does that task alone. Record the session as a failed attempt: its data stays in the sheet but doesn't count as a with-bot result.
+**When the bot fails:** if no run appears under *Actions* within a minute of the `/review` comment, comment `/review` again; that doesn't count as a failed attempt. If the review doesn't appear within 5 minutes, or it shows the failure notice, record the reason, then comment `/review` once more. If the second try also fails, the participant does that task alone. Record the session as a failed attempt: its data stays in the sheet but doesn't count as a with-bot result.
 
 ## Scoring
 
