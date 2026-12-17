@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { Schema } from "effect"
 import { Part } from "./criteria.ts"
 import { CriterionResult, ReviewIdentity } from "./outcome.ts"
@@ -40,3 +41,36 @@ export type BuildRequest = (facts: PullRequestFacts, judge: ReviewRequest["judge
 export type DescriptionDigest = (description: string) => string
 
 export type EncodeRequest = (request: ReviewRequest) => string
+
+// SHA-256 of the description's exact UTF-8 bytes, so a changed space or line
+// ending gives a new digest and a stale review is detected.
+export const descriptionDigest: DescriptionDigest = (description) =>
+  createHash("sha256").update(description, "utf8").digest("hex")
+
+// Fields are copied one by one, so nothing else in the facts, such as the
+// diff, reaches the agent-readable request.
+export const buildRequest: BuildRequest = (facts, judge, scripted) => ({
+  version: 1,
+  repository: facts.repository,
+  pr: facts.pr,
+  review: {
+    trusted_sha: facts.review.trusted_sha,
+    base_sha: facts.review.base_sha,
+    merge_base: facts.review.merge_base,
+    head_sha: facts.review.head_sha,
+    description_sha256: descriptionDigest(facts.description),
+  },
+  title: facts.title,
+  description: facts.description,
+  commits: facts.commits,
+  linked_issues: facts.linked_issues,
+  diff_path: "/output/diff.patch",
+  omitted: facts.omitted,
+  judge,
+  scripted,
+  candidate_path: "/candidate",
+  report_path: "/output/report.json",
+})
+
+export const encodeRequest: EncodeRequest = (request) =>
+  `${JSON.stringify(Schema.encodeSync(ReviewRequest)(request), null, 2)}\n`
