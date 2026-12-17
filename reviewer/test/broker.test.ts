@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { Effect, Exit } from "effect"
 import { type BrokerState, type Lease, serveBroker } from "../src/broker.ts"
 import { serveRelay } from "../src/relay.ts"
-import { type MockMode, startMockProvider } from "./mock-provider.ts"
+import { type MockMode, QUIET_MS, startMockProvider } from "./mock-provider.ts"
 
 const dir = await mkdtemp("/tmp/prq-broker-")
 afterAll(() => rm(dir, { recursive: true, force: true }))
@@ -171,6 +171,16 @@ test("a stream without its terminal event is incomplete", async () => {
     expect(snapshot().failure).toBe("upstream_incomplete")
   })
 })
+
+// AI-written.
+test("a stream survives a pause longer than the default idle timeout of Bun.serve", async () => {
+  await withBroker("stream-quiet", lease(), async (call, snapshot) => {
+    const response = await call("/v1/messages", { body: { ...message, stream: true } })
+    expect(await response.text()).toContain("message_stop")
+    expect(snapshot().failure).toBeUndefined()
+    expect(snapshot().tokens).toEqual({ input: 20, cache_creation_input: 0, cache_read_input: 0, output: 9 })
+  })
+}, QUIET_MS + 5_000)
 
 // AI-written.
 test("a response without usage makes the total unknown", async () => {

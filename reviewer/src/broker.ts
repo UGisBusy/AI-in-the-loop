@@ -281,6 +281,7 @@ export const serveBroker = (options: BrokerOptions) =>
       if (await lstat(options.socket).catch(() => undefined)) throw new Error(`${options.socket} already exists`)
       const server = Bun.serve({
         unix: options.socket,
+        idleTimeout: 0,
         fetch: handle,
         maxRequestBodySize: lease.budget.request_bytes,
         error: () => json(502, "broker unavailable"),
