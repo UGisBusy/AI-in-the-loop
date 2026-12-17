@@ -39,7 +39,7 @@ UGisBusy checks this table with each person on 16 Dec and again for R4 on 20 Dec
 
 ## Prototype choice
 
-By 15 Dec, Daniel coordinates two checks in the spike with a consenting teammate: a user without write access cannot start a review, and a maintainer can request a review of the teammate’s fork PR. Save the run and comment links. Label mock and live results separately. For the new reviewer, require [authorized personal subscription sign-in through CLIProxyAPI](reviewer_plan.md#cliproxyapi-and-personal-subscriptions). Verify the full path on a fresh GitHub-hosted runner without a separate service. If unavailable, mark the live run blocked. No paid API fallback.
+By 15 Dec, Daniel coordinates two checks in the spike with a consenting teammate: a user without write access cannot start a review, and a maintainer can request a review of the teammate’s fork PR. Save the run and comment links. Label mock and live results separately. For the new reviewer, use [short-lived Claude OAuth through CLIProxyAPI 8.1.8](reviewer_plan.md#cliproxyapi-and-personal-subscriptions) from the protected review environment. Verify the full path on a fresh GitHub-hosted runner. Record the configured model, usage and cleanup.
 
 At **12:00 on 16 Dec**, the team checks the following. Daniel records the outcome and links in `DECISIONS.md`; UGisBusy verifies the handoff evidence.
 

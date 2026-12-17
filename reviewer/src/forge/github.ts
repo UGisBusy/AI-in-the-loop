@@ -24,7 +24,7 @@ const PermissionJson = Schema.Struct({
 
 const MAX_PAGES = 50
 
-export type GitHubOptions = { readonly token: string; readonly apiBase?: string }
+export type GitHubOptions = { readonly token: string; readonly apiBase?: string; readonly serverUrl?: string }
 
 const toComment = (json: typeof CommentJson.Type): Comment => ({
   id: String(json.id),
@@ -38,6 +38,7 @@ const nextLink = (header: string | null) => header?.match(/<([^>]+)>;\s*rel="nex
 
 export const makeGitHub = (options: GitHubOptions) => {
   const base = options.apiBase ?? "https://api.github.com"
+  const server = new URL(options.serverUrl ?? "https://github.com").origin
 
   const request = (operation: string, url: string, init: { method?: string; body?: unknown } = {}) =>
     Effect.tryPromise({
@@ -141,6 +142,14 @@ export const makeGitHub = (options: GitHubOptions) => {
       ),
 
     headRef: (pr) => `refs/pull/${pr}/head`,
+
+    fetchEnv: {
+      GIT_CONFIG_COUNT: "2",
+      GIT_CONFIG_KEY_0: `http.${server}/.extraheader`,
+      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${options.token}`).toString("base64")}`,
+      GIT_CONFIG_KEY_1: `http.${server}/.followRedirects`,
+      GIT_CONFIG_VALUE_1: "false",
+    },
   })
 }
 

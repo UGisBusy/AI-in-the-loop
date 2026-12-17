@@ -56,6 +56,7 @@ const forge = (patch: { trigger?: Partial<CommentWithPermission>; pr?: Partial<P
     createComment: () => Effect.die("no writes in review"),
     updateComment: () => Effect.die("no writes in review"),
     headRef: (pr) => `refs/pull/${pr}/head`,
+    fetchEnv: {},
   })
 
 const judged = (failure?: Judged["failure"]): Judged => ({ failure, agent: { kind: "fake", version: "1" }, herdr: null, model: "m", usage: "unknown" })
