@@ -43,7 +43,7 @@ export const startMockProvider = (mode: () => MockMode, delayMs = 0) => {
         return Response.json({ type: "message", content: [{ type: "text", text: "ok" }], ...usage })
       }
       const body = m === "stream-large" ? "x".repeat(4096) : "ok"
-      const usage = m === "stream-cache"
+      const usage = m === "stream-cache" || m === "stream-multiline"
         ? { input_tokens: 5, cache_creation_input_tokens: 1632, cache_read_input_tokens: 12804, output_tokens: 1 }
         : { input_tokens: 20, output_tokens: 1 }
       const chunks = [

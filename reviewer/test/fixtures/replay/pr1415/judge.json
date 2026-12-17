@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "head_sha": "4444444444444444444444444444444444444444",
+  "criteria": [
+    {
+      "id": "problem_stated",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "problem_impact",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "problem_issue_link",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "summary_what",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "summary_matches_diff",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "verification_how",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "verification_tests",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "verification_media",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    },
+    {
+      "id": "prompt_matches",
+      "status": "pass",
+      "evidence": "Frozen judgment."
+    }
+  ]
+}

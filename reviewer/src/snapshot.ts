@@ -21,10 +21,10 @@ type Entry = { readonly mode: string; readonly type: string; readonly oid: strin
 
 const LFS = Buffer.from("version https://git-lfs.github.com/spec/v1")
 
-export const git = (repo: string, args: ReadonlyArray<string>, stdin?: Uint8Array) =>
+export const git = (repo: string, args: ReadonlyArray<string>, stdin?: Uint8Array, env?: Readonly<Record<string, string>>) =>
   Effect.tryPromise({
     try: async (signal) => {
-      const child = Bun.spawn(["git", "-C", repo, ...args], { signal, stdin: stdin ?? "ignore", stdout: "pipe", stderr: "pipe" })
+      const child = Bun.spawn(["git", "-C", repo, ...args], { signal, stdin: stdin ?? "ignore", stdout: "pipe", stderr: "pipe", ...(env === undefined ? {} : { env: { ...process.env, ...env } }) })
       const [out, err, code] = await Promise.all([new Response(child.stdout).arrayBuffer(), new Response(child.stderr).text(), child.exited])
       if (code !== 0) throw new Error(`git ${args[0]}: ${err.slice(0, 300)}`)
       return Buffer.from(out)

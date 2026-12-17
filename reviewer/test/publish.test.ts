@@ -60,6 +60,7 @@ const forge = (w: World) =>
         return w.comments[index]!
       }),
     headRef: (pr) => `refs/pull/${pr}/head`,
+    fetchEnv: {},
   })
 
 const send = (w: World, json: string | undefined, runUrl: string, publisher: Publisher = doubles) =>

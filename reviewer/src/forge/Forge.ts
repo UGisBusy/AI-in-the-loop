@@ -44,6 +44,7 @@ export class Forge extends Context.Service<
     readonly createComment: (repo: Repository, pr: number, body: string) => Effect.Effect<Comment, ForgeError>
     readonly updateComment: (repo: Repository, id: string, body: string) => Effect.Effect<Comment, ForgeError>
     readonly headRef: (pr: number) => string
+    readonly fetchEnv: Readonly<Record<string, string>>
   }
 >()("prq/Forge") {}
 

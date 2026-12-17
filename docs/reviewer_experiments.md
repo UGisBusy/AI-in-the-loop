@@ -35,9 +35,9 @@ The [implementation plan](reviewer_plan.md#cliproxyapi-and-personal-subscription
 
 ## Evidence still needed for N6 and N8
 
-1. **Eligibility.** Document a provider-supported personal sign-in that permits CLIProxyAPI and the intended GitHub-hosted use. A working native CLI login alone does not answer that question. If no supported route exists, report the blocker.
-2. **Lifecycle.** Use synthetic inputs to demonstrate fresh startup, expiration, refusal, cancellation, two overlapping reviews and an interrupted renewal. A per-PR queue does not serialize different PRs that rely on one account. An uncertain renewal must stop the run, not repeat an exchange or change accounts.
-3. **Continuity.** Test a second clean runner. It must either obtain valid provider-authorized access or stop with a clear reauthentication notice. Do not claim unattended refresh until a real supported renewal survives a runner change. No credentials in candidate files, agent output, logs, caches, artifacts or Git history.
-4. **Live review.** With authorization, verify the requested model, effort and tier, one live fork review and the resulting comment. Record versions, status, elapsed time and cleanup, not secrets. Link the result separately from mock runs.
+1. **Access.** Use the [Claude OAuth setup](../reviewer/templates/github/README.md#live-mode) from the spike’s live mode. Verify CLIProxyAPI 8.1.8 starts with one short-lived environment secret and a private auth directory on a fresh hosted runner.
+2. **Lifecycle.** Use synthetic inputs to demonstrate expiration, refusal, cancellation and two overlapping reviews. Check cleanup on success and failure. Each review starts a separate sidecar. A per-PR queue allows different PRs to run concurrently.
+3. **Continuity.** Test a second clean runner with valid and expired access. The owner replaces expiring credentials. The workflow performs no unattended refresh. Check that candidate files, agent output, logs, caches, artifacts and Git history contain no credentials.
+4. **Live review.** Verify the requested Claude model, one live fork review and the resulting comment. Record versions, status, elapsed time, reported usage and cleanup. Link the result separately from mock runs.
 
 The E numbers refer to prototype experiments from 30 November and 1 December, not course task IDs. The earlier test repositories were temporary. These summaries are engineering notes, not independently accessible run links or user-study results. Reproduce any claim used for grading on the version we demonstrate and link that evidence.
