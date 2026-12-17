@@ -20,7 +20,9 @@ const sh = (cmd: string) => {
 }
 
 let server: ReturnType<typeof Bun.serve>
+let elsewhere: ReturnType<typeof Bun.serve>
 let serverUrl: string
+const elsewhereAuth: Array<string | null> = []
 let base: Sha
 let head: Sha
 
@@ -42,11 +44,19 @@ beforeAll(() => {
     },
   })
   serverUrl = `http://127.0.0.1:${server.port}`
+  elsewhere = Bun.serve({
+    port: 0,
+    fetch: (request) => {
+      elsewhereAuth.push(request.headers.get("authorization"))
+      return server.fetch(request)
+    },
+  })
   sh(`git clone -q --no-checkout --branch main --single-branch work trusted && git -C trusted remote set-url origin ${serverUrl}/private.git`)
 })
 
 afterAll(async () => {
   server.stop(true)
+  elsewhere.stop(true)
   await rm(root, { recursive: true, force: true })
 })
 
@@ -60,4 +70,21 @@ test("the pull request fetch from a private repository sends the workflow token"
 test("the pull request fetch from a private repository fails without the token", async () => {
   const exit = await Effect.runPromiseExit(fetchPullRequest(join(root, "trusted"), "refs/pull/7/head", {}, head, base))
   expect(exit._tag).toBe("Failure")
+})
+
+test("the pull request fetch does not follow a redirect to another origin with the token", async () => {
+  const redirecting = Bun.serve({
+    port: 0,
+    fetch: (request) => {
+      const url = new URL(request.url)
+      return Response.redirect(`http://127.0.0.1:${elsewhere.port}${url.pathname}${url.search}`, 301)
+    },
+  })
+  const dir = join(root, "redirected")
+  sh(`git clone -q --no-checkout --branch main --single-branch work ${dir} && git -C ${dir} remote set-url origin http://127.0.0.1:${redirecting.port}/private.git`)
+  const github = makeGitHub({ token: TOKEN, serverUrl: `http://127.0.0.1:${redirecting.port}` })
+  const exit = await Effect.runPromiseExit(fetchPullRequest(dir, "refs/pull/7/head", github.fetchEnv, head, base))
+  redirecting.stop(true)
+  expect(exit._tag).toBe("Failure")
+  expect(elsewhereAuth).toEqual([])
 })

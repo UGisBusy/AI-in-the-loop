@@ -22,7 +22,7 @@ sed "s/__REVIEWER_SHA__/$sha/" templates/github/review.yml > dist/review.yml
 
 1. Copy `dist/review.yml` to `.github/workflows/review.yml` on the spike’s default branch. Keep the team repository on offline CI.
 2. Copy `templates/criteria.json` to `.prq/criteria.json` and adjust its points to the repository. The replay above keeps the fixture rubric. Add the following `.prq/config.toml`. The CLI reads both files at the event SHA. The reviewer starts CLIProxyAPI on a free loopback port. The v1 config requires the upstream URL and the runtime ignores its port.
-3. Create a protected environment named `prq`. Set its variable `PRQ_MODE` to `mock`. Only the review job uses this environment. The two jobs run on separate, fresh Ubuntu 24.04 hosts. The checkouts keep no token. prq passes the workflow token only to its pull request fetch, so private repositories work too.
+3. Create a protected environment named `prq`. Set its variable `PRQ_MODE` to `mock`. Only the review job uses this environment. The two jobs run on separate, fresh Ubuntu 24.04 hosts. The checkouts keep no token. prq adds the workflow token as a header to its pull request fetch, so private repositories work too.
 4. Open a spike PR. A human with write, maintain or admin access posts `/review` alone on the first line of a new comment. Check the [hosted cases](../../acceptance/hosted-cases.md). The mock marks each judged point as a synthetic pass.
 
 ```toml
