@@ -224,7 +224,7 @@ const render = (comment: ReviewComment, layout: Layout): string => {
         `${icon(point.priority)} **${inline(result.title)}** &nbsp;<code>${html(part.title)}</code>`,
         `> ${inline(result.evidence)}`,
         ">",
-        `> **Fix:** ${inline(result.fix)}`,
+        `> <kbd>Fix</kbd> ${inline(result.fix)}`,
         "",
       )
     }

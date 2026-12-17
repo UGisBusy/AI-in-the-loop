@@ -12,12 +12,12 @@
 ⬡ **Say who needs `feature_d()`** &nbsp;<code>Problem</code>
 > You say `demo` lacks `feature_d()`, but not who needs it.
 >
-> **Fix:** Name them, for example the demo command that will call it.
+> <kbd>Fix</kbd> Name them, for example the demo command that will call it.
 
 ⬡ **Link the issue this PR closes** &nbsp;<code>Problem</code>
 > The description links no issue.
 >
-> **Fix:** Add `Closes #N` or the issue URL.
+> <kbd>Fix</kbd> Add `Closes #N` or the issue URL.
 
 <details>
 <summary><b>Prompt for your coding agent</b></summary>

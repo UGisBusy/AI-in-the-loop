@@ -170,7 +170,7 @@ test("injected markers are blocked, also inside inline code", () => {
 // AI-written.
 test("line breaks in all three fields become spaces, so the blockquote holds", () => {
   const body = renderReview(comment(failing("first\nsecond\r\n\tthird", { title: "Two\nlines", fix: "Do\u2028this" })))
-  expect(body).toContain("⬢ **Two lines** &nbsp;<code>Summary</code>\n> first second third\n>\n> **Fix:** Do this\n")
+  expect(body).toContain("⬢ **Two lines** &nbsp;<code>Summary</code>\n> first second third\n>\n> <kbd>Fix</kbd> Do this\n")
 })
 
 // AI-written.
