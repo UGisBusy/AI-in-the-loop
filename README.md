@@ -37,15 +37,15 @@ For code, start only when **Needs** has merged into `main`. For other tasks, col
 | --- | --- | --- | --- | --- | --- |
 | 12 | **N0** Record five reviewer decisions | Daniel | heyvrann | Design choices | ✓ [#35](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/35) |
 | 13 | **N0** Confirm owners, steward slots and video pair. Record the decisions and agree on the plan. | Daniel | heyvrann | 17:00 replies | ⬜ |
-| 13 | **[N1](docs/reviewer_plan.md#n1)** Merge package, schemas, fixtures and offline CI | Daniel | heyvrann | N0 | ⬜ |
-| 14 am | **[N3a](docs/reviewer_plan.md#n3a)** Check three sections and validate reports | Daniel | heyvrann | N1 | ⬜ |
-| 14 noon | **[N6](docs/reviewer_plan.md#n6)** Run [CLIProxyAPI](docs/reviewer_plan.md#cliproxyapi-and-personal-subscriptions), broker, gVisor and Herdr in one Actions job | Daniel | heyvrann | N3a | ⬜ |
-| 14 | **[N2](docs/reviewer_plan.md#n2)** Render the score, fixes and failure notice in one comment | heyvrann | sohanksome | N1 | ⬜ |
-| 14 | **[N4](docs/reviewer_plan.md#n4)** Load criteria, split checks and build the request | UGisBusy | sohanksome | N1 | ⬜ |
-| 15 noon | **[N5](docs/reviewer_plan.md#n5)** Read the PR, snapshot files and publish a current review | Daniel | sohanksome | N6, N2, N4 | ⬜ |
-| 15 | **[N3b](docs/reviewer_plan.md#n3b)** Connect review and offline replay commands | Daniel | UGisBusy | N5 | ⬜ |
-| 15 | **[N8](docs/reviewer_plan.md#n8)** Ship the workflow template. Verify subscription sign-in through CLIProxyAPI in the spike only. | Daniel | UGisBusy | N3b | ⬜ |
-| 15 | **[N7](docs/reviewer_plan.md#n7)** Compare two offline replays with 24 human labels | sohanksome | UGisBusy | N3a, N3b | ⬜ |
+| 13 | **[N1](docs/reviewer_plan.md#n1)** Merge package, schemas, fixtures and offline CI | Daniel | heyvrann | N0 | ✓ [#40](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/40) |
+| 14 am | **[N3a](docs/reviewer_plan.md#n3a)** Check three sections and validate reports | Daniel | heyvrann | N1 | ✓ [#41](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/41) via [#47](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/47) |
+| 14 noon | **[N6](docs/reviewer_plan.md#n6)** Run [CLIProxyAPI](docs/reviewer_plan.md#cliproxyapi-and-personal-subscriptions), broker, gVisor and Herdr in one Actions job | Daniel | heyvrann | N3a | ✓ [#42](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/42) |
+| 14 | **[N2](docs/reviewer_plan.md#n2)** Render the score, fixes and failure notice in one comment | heyvrann | sohanksome | N1 | ✓ [#49](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/49) |
+| 14 | **[N4](docs/reviewer_plan.md#n4)** Load criteria, split checks and build the request | UGisBusy | sohanksome | N1 | ✓ [#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52) |
+| 15 noon | **[N5](docs/reviewer_plan.md#n5)** Read the PR, snapshot files and publish a current review | Daniel | sohanksome | N6, N2, N4 | ✓ [#44](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/44) |
+| 15 | **[N3b](docs/reviewer_plan.md#n3b)** Connect review and offline replay commands | Daniel | UGisBusy | N5 | ✓ [#45](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/45) via [#53](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/53) |
+| 15 | **[N8](docs/reviewer_plan.md#n8)** Ship the workflow template. Verify subscription sign-in through CLIProxyAPI in the spike only. | Daniel | UGisBusy | N3b | ✓ [#46](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/46) via [#53](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/53) |
+| 15 | **[N7](docs/reviewer_plan.md#n7)** Compare two offline replays with 24 human labels | sohanksome | UGisBusy | N3a, N3b | ✓ [#50](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/50) |
 | 16, 10:00 | **[R6](docs/reviewer_plan.md#r6)** Merge the guide. UGisBusy tests a fresh clone on a second machine. | heyvrann | UGisBusy | N8 | ⬜ |
 | 19 | **[N9](docs/reviewer_plan.md#n9)** Reproduce and fix each defect, then retest | Module owner | Daniel or heyvrann | Test or recording finding | ⬜ |
 
