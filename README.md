@@ -68,7 +68,7 @@ For code, start only when **Needs** has merged into `main`. For other tasks, col
 
 | By | Task | Owner | Check | Needs | Proof |
 | --- | --- | --- | --- | --- | --- |
-| 16–17 | **R5** Finish the [A2 poster](docs/cp3_evidence.md#poster-and-presentation) by 22:00 on 16 Dec. Print free at the department shop by 17 Dec. | sohanksome | Daniel | Choice, verified results | ⬜ |
+| 16–17 | **R5** Finish the [A2 poster](docs/cp3_evidence.md#poster-and-presentation) by 22:00 on 16 Dec. Print free at the department shop by 17 Dec. | sohanksome | Daniel | Choice, verified results | ✓ [#38](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/38), printed 17 Dec |
 | 19 | **R7** Record a [five-minute video](docs/cp3_evidence.md#demo-video) with two simultaneous users | Daniel, heyvrann | UGisBusy, sohanksome | Working build, early results, retrospective | ⬜ |
 | 21 | **F1** Set up by 10:20. Present together. Each votes for three other groups before noon. | All four | Daniel | R5 print, tested demo SHA | ⬜ |
 | 23 | **P1** Evaluate the other three teammates privately on E3 | Each member | Self | PR and review links | ⬜ |
