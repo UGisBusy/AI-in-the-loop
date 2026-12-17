@@ -23,7 +23,9 @@ env:
 
 jobs:
   review:
-    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/review')
+    if: >-
+      github.event.issue.pull_request && startsWith(github.event.comment.body, '/review') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: prq
@@ -135,7 +137,9 @@ jobs:
 
   publish:
     needs: review
-    if: always() && github.event.issue.pull_request && startsWith(github.event.comment.body, '/review')
+    if: >-
+      always() && github.event.issue.pull_request && startsWith(github.event.comment.body, '/review') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
