@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "labeler": "Claude Opus 5.5, checked by sohanksome",
+  "labeler": "sohanksome",
   "labels": [
     {
       "id": "problem_stated",
@@ -36,7 +36,7 @@
     },
     {
       "id": "verification_tests",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "id": "verification_media",

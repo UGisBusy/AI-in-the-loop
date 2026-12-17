@@ -19,6 +19,11 @@ The nine judged statuses are reconstructed, not recorded. Round 2 of the [C5 pro
 
 ## `expected.json`
 
-Claude Opus 5.5 labeled these on 16 Dec 2026, and sohanksome checked them the same day. Claude had read the CP2 labels and the round-2 answers before labeling, so the labels are not independent as the N7 spec asks.
+sohanksome labeled all 24 points by hand on 17 Dec 2026, on a page that showed each description, its diff and the criteria rules, but not the CP2 labels, the judge output or an earlier draft. Claude then pointed out answers that conflicted with a written rule or with the description: eight that the rules make n/a, and two on #1415 (`problem_issue_link` and `verification_filled` marked pass, though the description has no issue link and no Verification section). sohanksome changed those ten and kept the rest.
 
-Current result: **23 of 24** agree. The one disagreement is #1415 `problem_impact`: the label says fail because the description says the row wrapped but not who that affects, while the reconstructed judge output says pass.
+Current result: **22 of 24** agree.
+
+| Case | Point | Label | Pipeline |
+| --- | --- | --- | --- |
+| #1415 | `problem_impact` | fail | pass |
+| #1480 | `verification_tests` | fail | pass |

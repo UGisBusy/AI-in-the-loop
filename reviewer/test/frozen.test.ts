@@ -28,7 +28,7 @@ const writeLabels = (dir: string, name: string, labels: unknown) => Bun.write(la
 
 // The agreement between sohanksome's labels and the reconstructed judge output, after
 // the scripted checks run on the real descriptions. See test/fixtures/frozen/README.md.
-const AGREED = 23
+const AGREED = 22
 
 // AI-written.
 test("the frozen cases give 24 comparisons in case-name order and the measured agreement", async () => {
