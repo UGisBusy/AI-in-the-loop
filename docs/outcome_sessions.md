@@ -371,4 +371,306 @@ The test repository is private, so the sheet has no links. Each host keeps their
 
 ## Results
 
-No sessions have been run yet.
+### Session P1
+
+| Field | Value |
+| --- | --- |
+| Host / date | UGisBusy / 18 Dec |
+| Reviewer commit (`PRQ_SOURCE_SHA`) | `527a755df71eabdf81da53eb91eb83666f03d1f1` |
+| Rules commit (from the comment footer) | `f1c2014` |
+| Order | Task A alone, then Task B with bot |
+| Editing time, alone | 7:38 |
+| Editing time, with bot | 5:12 (waiting for the review: 2:02) |
+| Failed attempts | none |
+
+**Clarification questions**
+
+| Minute | Task | Question | Answer given |
+| --- | --- | --- | --- |
+| 0:02, start of the first task (about 2 minutes to answer) | A | Can I use AI to help me? | Yes, to understand the code base, by giving it the original linkedin-mcp-server repository. Don't give it the PR's diff, and don't ask it to write the PR description. |
+
+**Bot suggestions** (with-bot task only)
+
+| Finding title | Participant acted on it? | Disagreed? Why (from the debrief) |
+| --- | --- | --- |
+| Summary claims a default change the diff doesn't make (Fix first) | Yes | No |
+| No problem stated (Before merge) | Yes, added a line to the Summary | No. It made the diff easier to follow, but they didn't check whether "each waiting up to ~12 s" was correct. |
+| Verification names no concrete check (Before merge) | No | Didn't run the code locally. |
+| No related issue linked (Polish) | No | Expected the bot to name the related issue. |
+
+**Debrief**
+
+- **Q2:** Nothing unclear.
+- **Overall:** The review helped them double-check the diff, but didn't help them understand the code base better.
+
+**Notes**
+
+- The host opened the PRs from their own account, so the host asked the participant to copy the draft, edit it and post it as a PR comment. The PR descriptions weren't edited. The final descriptions below are copied from those comments.
+- The with-bot editing time started when the review appeared. The participant was asked not to look at the with-bot task before then.
+
+**Faults fixed** (✓ fixed, ✗ not; scored blind by one other host)
+
+| Task | Condition | Code | Scorer | Problem stated | Issue linked | Wrong fact fixed | Verification concrete | Fixed (of 4) | Broke something? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | alone | | sohanksome | | | | | | |
+| B | with bot | | sohanksome | | | | | | |
+
+<details><summary>Bot review comment (with-bot task, copied as Markdown)</summary>
+
+<!-- comb-review -->
+<h3>🐝 Comb review</h3>
+
+> [!CAUTION]
+> **Changes requested.** Summary claims a default change the diff doesn't make.
+
+<code>⬢ 3 stings</code>&nbsp; <code>⬡ 1 polish</code>&nbsp; <code>8 of 10 checks apply</code>
+
+<br/>
+<img src="https://img.shields.io/badge/P1-Fix_first-CF222E?style=flat-square" height="20" alt="P1 Fix first">
+
+⬢ **Summary claims a default change the diff doesn't make** &nbsp;<code>Summary</code>
+> Your Summary says 'The default drops from 12 to 6 scrolls', but `_MAX_SCROLLS` stays 12 in `linkedin/feed.py`, and `max_scrolls=None` falls back to it ('None keeps the default of 12'). The tool docstring also says 'Default (None) uses 12'.
+>
+> <kbd>Fix</kbd> Remove the 'default drops from 12 to 6' bullet, or replace it with 'The default (None) keeps the existing 12-scroll ceiling; values are limited to 1-12.'
+
+<br/>
+<img src="https://img.shields.io/badge/P2-Before_merge-BF8700?style=flat-square" height="20" alt="P2 Before merge">
+
+⬢ **No problem stated** &nbsp;<code>Problem</code>
+> Your description only lists what the PR adds (a `max_scrolls` parameter and its plumbing). It never says what was wrong or limited before, such as get\_feed always scrolling up to 12 times.
+>
+> <kbd>Fix</kbd> Add a sentence before the Summary saying what was missing, e.g. that get\_feed always scrolled up to 12 times (each waiting up to \~12 s) and callers had no way to get a quicker, shorter read.
+
+⬢ **Verification names no concrete check** &nbsp;<code>Verification</code>
+> Your Verification section only says 'Tested locally, it works.' It names no test, command or manual step.
+>
+> <kbd>Fix</kbd> List what you ran and how it turned out, e.g. `uv run pytest tests/linkedin/test_feed.py tests/test_tools.py tests/linkedin/test_facade_results.py` — all passed.
+
+<br/>
+<img src="https://img.shields.io/badge/P3-Polish-6E7781?style=flat-square" height="20" alt="P3 Polish">
+
+⬡ **No related issue linked** &nbsp;<code>Problem</code>
+> Your description names no issue as '#N' or as a URL. The changelog file `changelog.d/1530.feat.md` is not a reference in the description.
+>
+> <kbd>Fix</kbd> Add a line such as 'Closes #&lt;issue&gt;' naming the issue this PR resolves.
+
+<details>
+<summary><b>Prompt for your coding agent</b></summary>
+<br/>
+
+```text
+Update this pull request. Fix these points:
+- Summary claims a default change the diff doesn't make: Remove the 'default drops from 12 to 6' bullet, or replace it with 'The default (None) keeps the existing 12-scroll ceiling; values are limited to 1-12.'
+- No problem stated: Add a sentence before the Summary saying what was missing, e.g. that get_feed always scrolled up to 12 times (each waiting up to ~12 s) and callers had no way to get a quicker, shorter read.
+- Verification names no concrete check: List what you ran and how it turned out, e.g. uv run pytest tests/linkedin/test_feed.py tests/test_tools.py tests/linkedin/test_facade_results.py — all passed.
+- No related issue linked: Add a line such as 'Closes #<issue>' naming the issue this PR resolves.
+```
+
+</details>
+
+<details>
+<summary><b>All checks</b></summary>
+<br/>
+
+| Section | Check | |
+|---|---|:-:|
+| Problem | States what is wrong or missing | ⬢ |
+|  | Explains who is affected | n/a |
+|  | Links the related issue | ⬡ |
+| Summary | Section is filled in | met |
+|  | Describes what the change does | met |
+|  | Matches the diff | ⬢ |
+| Verification | Section is filled in | met |
+|  | Says how the change was checked | ⬢ |
+|  | Tests cover the changed behavior | met |
+|  | Screenshots for changed pages | n/a |
+
+<sub>⬢ sting, ⬡ polish</sub>
+
+</details>
+
+<sub>Reviewed `07d6d50` with rules from `f1c2014` for `UGisBusy`. Comb only advises, a maintainer decides. Push a fix, then ask a maintainer for <code>/review</code>.</sub>
+
+</details>
+
+<details><summary>Final description, Task A</summary>
+
+## Summary
+
+- Add an optional `page` parameter to `search_people`.
+- Pages are counted from 1, so `page=1` returns the first page.
+- `LinkedInExtractor` adds the page to the search URL as `&page=N`.
+
+## Verification
+
+- Tested locally, it works.
+
+</details>
+
+<details><summary>Final description, Task B</summary>
+
+## Summary
+
+- Add an optional `max_scrolls` parameter to `get_feed`.
+- Previous version is hardcoded to 12 scrolls, this change makes it optionally adjustable.
+- `LinkedInExtractor.extract_feed` passes it to the feed reader's scroll loop.
+
+## Verification
+
+- Tested locally, it works.
+
+</details>
+
+### Session P2
+
+| Field | Value |
+| --- | --- |
+| Host / date | UGisBusy / 18 Dec |
+| Reviewer commit (`PRQ_SOURCE_SHA`) | `527a755df71eabdf81da53eb91eb83666f03d1f1` |
+| Rules commit (from the comment footer) | `f1c2014` |
+| Order | Task B alone, then Task A with bot |
+| Editing time, alone | 7:45 |
+| Editing time, with bot | 7:28 (waiting for the review: 1:45) |
+| Failed attempts | none |
+
+**Clarification questions**
+
+| Minute | Task | Question | Answer given |
+| --- | --- | --- | --- |
+| 0:02, start of the first task (about 2 minutes to answer) | B | Can I use AI to help me? | Yes, to understand the code base, by giving it the original linkedin-mcp-server repository. Don't give it the PR's diff, and don't ask it to write the PR description. |
+
+**Bot suggestions** (with-bot task only)
+
+| Finding title | Participant acted on it? | Disagreed? Why (from the debrief) |
+| --- | --- | --- |
+| Summary says pages are 0-based; code is 1-based (Fix first) | Yes, changed the page wording | No |
+| No problem stated before the change (Before merge) | No | No |
+| Verification names no concrete check (Before merge) | No, removed the Verification section | Didn't run the code locally. |
+| No related issue linked (Polish) | No | Unsure whether to find and link an issue. |
+| README change has no Before/After image (Polish) | No | Didn't understand what it meant. |
+
+**Debrief**
+
+- **Q2:** Nothing unclear.
+- **Overall:** About 70% of the information wasn't very helpful.
+
+**Notes**
+
+- The host opened the PRs from their own account, so the host asked the participant to copy the draft, edit it and post it as a PR comment. The PR descriptions weren't edited. The final descriptions below are copied from those comments.
+- The with-bot editing time started when the review appeared. The participant was asked not to look at the with-bot task before then.
+
+**Faults fixed** (✓ fixed, ✗ not; scored blind by one other host)
+
+| Task | Condition | Code | Scorer | Problem stated | Issue linked | Wrong fact fixed | Verification concrete | Fixed (of 4) | Broke something? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | with bot | | sohanksome | | | | | | |
+| B | alone | | sohanksome | | | | | | |
+
+<details><summary>Bot review comment (with-bot task, copied as Markdown)</summary>
+
+<!-- comb-review -->
+<h3>🐝 Comb review</h3>
+
+> [!CAUTION]
+> **Changes requested.** Summary says pages are 0-based; code is 1-based.
+
+<code>⬢ 3 stings</code>&nbsp; <code>⬡ 2 polish</code>&nbsp; <code>9 of 10 checks apply</code>
+
+<br/>
+<img src="https://img.shields.io/badge/P1-Fix_first-CF222E?style=flat-square" height="20" alt="P1 Fix first">
+
+⬢ **Summary says pages are 0-based; code is 1-based** &nbsp;<code>Summary</code>
+> Your Summary says pages are counted from 0 and `page=0` returns the first page, but `tools/person.py` declares `page: Annotated[int, Field(ge=1)]` with a docstring saying "1-based", and `test_search_people_refuses_a_page_below_one` asserts `page=0` is rejected.
+>
+> <kbd>Fix</kbd> Rewrite the Summary to say pages are 1-based, `page` omitted returns the first page, and `page=0` or below is refused by validation.
+
+<br/>
+<img src="https://img.shields.io/badge/P2-Before_merge-BF8700?style=flat-square" height="20" alt="P2 Before merge">
+
+⬢ **No problem stated before the change** &nbsp;<code>Problem</code>
+> Your description only lists what the PR adds (a `page` parameter, `&page=N` in the URL). It never says what was missing or limited before, for example that `search_people` could only return the first results page.
+>
+> <kbd>Fix</kbd> Add a sentence before the Summary saying that `search_people` previously returned only LinkedIn's first results page, so results beyond it could not be reached.
+
+⬢ **Verification names no concrete check** &nbsp;<code>Verification</code>
+> Your Verification section only says "Tested locally, it works.", naming no test, command or manual step that was run.
+>
+> <kbd>Fix</kbd> List what you ran and its result, e.g. `uv run pytest tests/linkedin/test_search_urls.py tests/linkedin/test_person.py tests/test_tools.py` — passed, plus any live `search_people` call with `page=2` and what it returned.
+
+<br/>
+<img src="https://img.shields.io/badge/P3-Polish-6E7781?style=flat-square" height="20" alt="P3 Polish">
+
+⬡ **No related issue linked** &nbsp;<code>Problem</code>
+> Your description names no issue, neither as `#N` nor as an issue URL, and the request lists no linked issues.
+>
+> <kbd>Fix</kbd> Add a line such as `Closes #<issue>` naming the issue that asks for people-search pagination, or open one and link it.
+
+⬡ **README change has no Before/After image** &nbsp;<code>Verification</code>
+> You changed the rendered `search_people` row in README.md's tool table, but your description contains no image at all.
+>
+> <kbd>Fix</kbd> Add Before and After screenshots of the README tool table row for `search_people` to the description, labelled Before and After (see docs/pr-media.md).
+
+<details>
+<summary><b>Prompt for your coding agent</b></summary>
+<br/>
+
+```text
+Update this pull request. Fix these points:
+- Summary says pages are 0-based; code is 1-based: Rewrite the Summary to say pages are 1-based, page omitted returns the first page, and page=0 or below is refused by validation.
+- No problem stated before the change: Add a sentence before the Summary saying that search_people previously returned only LinkedIn's first results page, so results beyond it could not be reached.
+- Verification names no concrete check: List what you ran and its result, e.g. uv run pytest tests/linkedin/test_search_urls.py tests/linkedin/test_person.py tests/test_tools.py — passed, plus any live search_people call with page=2 and what it returned.
+- No related issue linked: Add a line such as Closes #<issue> naming the issue that asks for people-search pagination, or open one and link it.
+- README change has no Before/After image: Add Before and After screenshots of the README tool table row for search_people to the description, labelled Before and After (see docs/pr-media.md).
+```
+
+</details>
+
+<details>
+<summary><b>All checks</b></summary>
+<br/>
+
+| Section | Check | |
+|---|---|:-:|
+| Problem | States what is wrong or missing | ⬢ |
+|  | Explains who is affected | n/a |
+|  | Links the related issue | ⬡ |
+| Summary | Section is filled in | met |
+|  | Describes what the change does | met |
+|  | Matches the diff | ⬢ |
+| Verification | Section is filled in | met |
+|  | Says how the change was checked | ⬢ |
+|  | Tests cover the changed behavior | met |
+|  | Screenshots for changed pages | ⬡ |
+
+<sub>⬢ sting, ⬡ polish</sub>
+
+</details>
+
+<sub>Reviewed `9eeb47a` with rules from `f1c2014` for `UGisBusy`. Comb only advises, a maintainer decides. Push a fix, then ask a maintainer for <code>/review</code>.</sub>
+
+</details>
+
+<details><summary>Final description, Task A</summary>
+
+## Summary
+
+- Add an optional `page` parameter to `search_people`.
+- Pages are counted from none, so `page=none` returns the first page.
+- `LinkedInExtractor` adds the page to the search URL as `&page=N`.
+
+You don't check change file changes.
+
+</details>
+
+<details><summary>Final description, Task B</summary>
+
+## Summary
+
+- Add an optional `max_scrolls` parameter to `get_feed`.
+- `LinkedInExtractor.extract_feed` passes it to the feed reader's scroll loop.
+
+## Verification
+
+- Tested locally, it works.
+
+</details>
