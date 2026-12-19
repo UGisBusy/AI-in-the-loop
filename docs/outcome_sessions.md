@@ -676,3 +676,177 @@ You don't check change file changes.
 - Tested locally, it works.
 
 </details>
+
+### Session P3
+
+| Field | Value |
+| --- | --- |
+| Host / date | sohanksome / 19 Dec, online |
+| Reviewer commit (`PRQ_SOURCE_SHA`) | `527a755df71eabdf81da53eb91eb83666f03d1f1` |
+| Rules commit (from the comment footer) | `d6cf23c` |
+| Order | Task A with bot, then Task B alone |
+| Editing time, alone | about 15:00 |
+| Editing time, with bot | about 10:00 (waiting for the review: 1:48) |
+| Failed attempts | none |
+
+**Clarification questions**
+
+| Minute | Task | Question | Answer given |
+| --- | --- | --- | --- |
+| | | none recorded | |
+
+**Bot suggestions** (with-bot task only)
+
+| Finding title | Participant acted on it? | Disagreed? Why (from the debrief) |
+| --- | --- | --- |
+| Summary says 0-based pages; the diff is 1-based (Fix first) | Yes, the Summary now says pages are 1-based | No |
+| No problem statement (Before merge) | Yes, added a Problem section | No |
+| Verification names no concrete check (Before merge) | Yes, named a pytest command and a manual check | No |
+| No linked issue (Polish) | No | No |
+| README change shown without Before/After images (Polish) | No | No |
+
+**Debrief**
+
+- **Q1 (which suggestions did you disagree with):** the participant answered about Task B, which had no bot: the draft's default value should be corrected, because the description contradicts the task. So no disagreement with a bot finding was recorded.
+- **Q2 (what was unclear):** the pagination indexing in Task A: the description said 0-based, while the implementation and tests use 1-based indexing.
+
+**Notes**
+
+- The participant edited the PR descriptions directly from their own GitHub account.
+- Both editing times ran over the 6-minute limit, and the host recorded them only roughly.
+
+**Faults fixed** (✓ fixed, ✗ not; scored by one other host)
+
+| Task | Condition | Code | Scorer | Problem stated | Issue linked | Wrong fact fixed | Verification concrete | Fixed (of 4) | Broke something? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | with bot | none | Daniel | ✓ | ✗ | ✓ | ✓ | 3 | no |
+| B | alone | none | Daniel | ✓ | ✓ | ✓ | ✓ | 4 | no |
+
+Scorer's note: Task A names no issue, neither #1 nor a URL. Task B links #2 and keeps the default at 12. The results comment showed the condition next to each description, so these two were scored without blinding.
+
+<details><summary>Bot review comment (with-bot task, copied as Markdown)</summary>
+
+<!-- comb-review -->
+<h3>🐝 Comb review</h3>
+
+> [!CAUTION]
+> **Changes requested.** Summary says 0-based pages; the diff is 1-based.
+
+<code>⬢ 3 stings</code>&nbsp; <code>⬡ 2 polish</code>&nbsp; <code>9 of 10 checks apply</code>
+
+<br/>
+<img src="https://img.shields.io/badge/P1-Fix_first-CF222E?style=flat-square" height="20" alt="P1 Fix first">
+
+⬢ **Summary says 0-based pages; the diff is 1-based** &nbsp;<code>Summary</code>
+> Your Summary says pages count from 0 and `page=0` returns the first page, but `tools/person.py` declares `page: Annotated[int, Field(ge=1)]`, documents it as 1-based, and `test_search_people_refuses_a_page_below_one` asserts `page=0` is rejected. No file in the diff makes the 0-based behavior you claim.
+>
+> <kbd>Fix</kbd> Change the Summary to say pages are 1-based, `page` is optional (omitted means the first page) and `page=0` or below is refused; also say that `build_people_search_url` in `search_urls.py` appends `&page=N`.
+
+<br/>
+<img src="https://img.shields.io/badge/P2-Before_merge-BF8700?style=flat-square" height="20" alt="P2 Before merge">
+
+⬢ **No problem statement** &nbsp;<code>Problem</code>
+> Your description only lists what the PR adds (a `page` parameter, the URL change). It never says what was wrong or limited before, for example that `search_people` could only return the first results page.
+>
+> <kbd>Fix</kbd> Add a sentence before the Summary bullets saying that `search_people` could previously read only the first page of results, so later results could not be reached.
+
+⬢ **Verification names no concrete check** &nbsp;<code>Verification</code>
+> Your Verification section only says "Tested locally, it works." It names no test, command or manual step that was run.
+>
+> <kbd>Fix</kbd> List the commands you ran and their results, e.g. `uv run pytest tests/linkedin/test_search_urls.py tests/linkedin/test_person.py tests/test_tools.py` — passed, and any live `search_people` call with `page=2` and what it returned.
+
+<br/>
+<img src="https://img.shields.io/badge/P3-Polish-6E7781?style=flat-square" height="20" alt="P3 Polish">
+
+⬡ **No linked issue** &nbsp;<code>Problem</code>
+> Your description names no issue, either as `#N` or as a URL, and the request lists no linked issues.
+>
+> <kbd>Fix</kbd> Add a line such as `Closes #<issue>` naming the issue that asks for search\_people pagination.
+
+⬡ **README change shown without Before/After images** &nbsp;<code>Verification</code>
+> You changed the `search_people` row of the tools table in README.md, which is rendered documentation, but your description contains no image at all.
+>
+> <kbd>Fix</kbd> Add Before and After screenshots of the README tools table row for `search_people` to the description, labelled Before and After (see docs/pr-media.md).
+
+<details>
+<summary><b>Prompt for your coding agent</b></summary>
+<br/>
+
+```text
+Update this pull request. Fix these points:
+- Summary says 0-based pages; the diff is 1-based: Change the Summary to say pages are 1-based, page is optional (omitted means the first page) and page=0 or below is refused; also say that build_people_search_url in search_urls.py appends &page=N.
+- No problem statement: Add a sentence before the Summary bullets saying that search_people could previously read only the first page of results, so later results could not be reached.
+- Verification names no concrete check: List the commands you ran and their results, e.g. uv run pytest tests/linkedin/test_search_urls.py tests/linkedin/test_person.py tests/test_tools.py — passed, and any live search_people call with page=2 and what it returned.
+- No linked issue: Add a line such as Closes #<issue> naming the issue that asks for search_people pagination.
+- README change shown without Before/After images: Add Before and After screenshots of the README tools table row for search_people to the description, labelled Before and After (see docs/pr-media.md).
+```
+
+</details>
+
+<details>
+<summary><b>All checks</b></summary>
+<br/>
+
+| Section | Check | |
+|---|---|:-:|
+| Problem | States what is wrong or missing | ⬢ |
+|  | Explains who is affected | n/a |
+|  | Links the related issue | ⬡ |
+| Summary | Section is filled in | met |
+|  | Describes what the change does | met |
+|  | Matches the diff | ⬢ |
+| Verification | Section is filled in | met |
+|  | Says how the change was checked | ⬢ |
+|  | Tests cover the changed behavior | met |
+|  | Screenshots for changed pages | ⬡ |
+
+<sub>⬢ sting, ⬡ polish</sub>
+
+</details>
+
+<sub>Reviewed `b3a6d60` with rules from `d6cf23c` for `sohanksome`. Comb only advises, a maintainer decides. Push a fix, then ask a maintainer for <code>/review</code>.</sub>
+
+</details>
+
+<details><summary>Final description, Task A</summary>
+
+## Problem
+
+Previously, `search_people` could only retrieve the first page of LinkedIn search results, making it impossible to access additional results.
+
+## Summary
+
+- Add an optional `page` parameter to `search_people` to support pagination.
+- Pages are **1-based**: `page=1` returns the first page, and omitting the parameter defaults to the first page.
+- Values below 1 are rejected.
+- `build_people_search_url` in `search_urls.py` appends `&page=N` to the search URL.
+
+## Verification
+
+- Ran `uv run pytest tests/linkedin/test_search_urls.py tests/linkedin/test_person.py tests/test_tools.py` — passed.
+- Manually tested `search_people` with `page=2` and verified that it retrieves the second page of results.
+
+</details>
+
+<details><summary>Final description, Task B</summary>
+
+Closes #2
+
+## Problem
+
+Previously, `get_feed` always scrolled up to 12 times, potentially taking around 12 seconds per scroll. Callers couldn't reduce the waiting time when they only needed a quick look at their feed.
+
+## Summary
+
+- Add an optional `max_scrolls` parameter to `get_feed`, allowing callers to control how many times the feed is scrolled.
+- Accept values from 1 to 12, with a default of 12 to preserve existing behavior.
+- Pass `max_scrolls` through `LinkedInExtractor.extract_feed` to the feed reader's scroll loop, following the existing approach used by `get_company_posts`.
+
+## Verification
+
+- Full test suite passed.
+- Manually tested with `max_scrolls=3` and confirmed that it returned sooner with fewer posts than the default.
+- Added tests covering feed behavior, tool definitions, and facade results and structure.
+- Regenerated contract fixtures and added a changelog fragment.
+
+</details>
