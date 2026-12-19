@@ -412,8 +412,8 @@ The test repository is private, so the sheet has no links. Each host keeps their
 
 | Task | Condition | Code | Scorer | Problem stated | Issue linked | Wrong fact fixed | Verification concrete | Fixed (of 4) | Broke something? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | alone | | sohanksome | | | | | | |
-| B | with bot | | sohanksome | | | | | | |
+| A | alone | D2 | sohanksome | ✗ | ✗ | ✓ | ✗ | 1 | no |
+| B | with bot | D4 | sohanksome | ✓ | ✗ | ✓ | ✗ | 2 | no |
 
 <details><summary>Bot review comment (with-bot task, copied as Markdown)</summary>
 
@@ -563,8 +563,10 @@ Update this pull request. Fix these points:
 
 | Task | Condition | Code | Scorer | Problem stated | Issue linked | Wrong fact fixed | Verification concrete | Fixed (of 4) | Broke something? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | with bot | | sohanksome | | | | | | |
-| B | alone | | sohanksome | | | | | | |
+| A | with bot | D3 | sohanksome | ✗ | ✗ | ✗ | ✗ | 0 | yes: deleted the Verification section |
+| B | alone | D1 | sohanksome | ✗ | ✗ | ✓ | ✗ | 1 | no |
+
+Scorer's note on D3: "Pages are counted from none" states a new wrong value, so the wrong fact counts as not fixed.
 
 <details><summary>Bot review comment (with-bot task, copied as Markdown)</summary>
 
