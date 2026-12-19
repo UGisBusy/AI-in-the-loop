@@ -106,12 +106,15 @@ No Phase 3 review used GitHub's *Request changes* state. Every request above was
 
 ## 5. Four accounts (TODO)
 
-Each member comments their account on the R4 PR by **20 Dec, 12:00**, answering: what went well, what didn't, and one thing you would change. UGisBusy collects the comments and adds them here, quoted as written.
+Each member comments their account on the R4 PR by **20 Dec, 12:00**, answering: what went well, what didn't, and one thing you would change. UGisBusy collects the comments and adds them here, quoted with only spelling and grammar fixed.
 
 - **Daniel:** TODO
 - **heyvrann:** TODO
 - **sohanksome:** TODO
-- **UGisBusy:** TODO
+- **UGisBusy:**
+  - *What went well:* "The implementation plan. Daniel did an excellent job of introducing us to the tools and the steps, and the resulting tool worked as planned."
+  - *What didn't:* "The planned review and code steward rotation. Because of the time, the reviews were a little hard to keep track of, and some PRs even merged before their prerequisites."
+  - *One thing I would change:* "Keep the plan table updated as we go, even though it adds more work while time is running out."
 
 ## 6. Three things we would do differently (TODO)
 
@@ -122,3 +125,13 @@ UGisBusy proposes the five changes below, based on the record. Each member comme
 3. **Run one live end-to-end review on the first integrated commit**, before writing guides or booking sessions that depend on it. (From: #54, found the day before the first session.)
 4. **Give every member a code path that doesn't wait for the shared base.** For example, write against the agreed interfaces with stubs while N1 is in review. (From: 73 of 84 commits since CP2 by one member; the others started on 16 Dec.)
 5. **Don't stack a PR on a branch that may merge first.** Retarget to `main` as soon as the base merges. (From: #41, #53.)
+
+**Agreement so far** (✓ agrees):
+
+| Proposal | Daniel | heyvrann | sohanksome | UGisBusy |
+| --- | :-: | :-: | :-: | :-: |
+| 1. Record the steward turn at the start of the window | | | | ✓ |
+| 2. Use *Request changes* for every defect | | | | ✓ |
+| 3. Run one live end-to-end review on the first integrated commit | | | | |
+| 4. Give every member a code path that doesn't wait for the shared base | | | | ✓ |
+| 5. Don't stack a PR on a branch that may merge first | | | | ✓ |
