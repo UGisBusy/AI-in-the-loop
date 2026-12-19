@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test"
 import { Effect, Exit, Schema } from "effect"
 import { Criteria } from "../src/criteria.ts"
+import { PROMPT } from "../src/prompt.ts"
 import { ReviewRequest } from "../src/context.ts"
 import { encodeResult, Result } from "../src/outcome.ts"
 import { loadProfile, Profile } from "../src/profile.ts"
@@ -30,6 +31,23 @@ test("a point needs one known priority and no check type", () => {
   expect(Exit.isFailure(decode(Criteria, withPoint(unprioritized)))).toBe(true)
   expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], priority: "urgent" })))).toBe(true)
   expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], check: "llm" })))).toBe(true)
+})
+
+// AI-written.
+test("a point may carry a non-blank fix hint, and the agent prompt tells the agent to follow it", () => {
+  const [part, ...rest] = Schema.decodeUnknownSync(Criteria)(baselineCriteria).parts
+  const withPoint = (point: object) => ({ parts: [{ ...part, points: [point] }, ...rest] })
+  expect(Exit.isSuccess(decode(Criteria, withPoint({ ...part.points[0], fix_hint: "Say where to look." })))).toBe(true)
+  expect(Exit.isFailure(decode(Criteria, withPoint({ ...part.points[0], fix_hint: " " })))).toBe(true)
+  expect(PROMPT).toContain('"fix_hint"')
+})
+
+// AI-written.
+test("the template's verification and issue-link fixes send the contributor to run a check or find the issue", () => {
+  const template = Schema.decodeUnknownSync(Criteria, { onExcessProperty: "error" })(templateCriteria)
+  const hint = (id: string) => template.parts.flatMap((part) => part.points).find((point) => point.id === id)?.fix_hint
+  expect(hint("verification_how")).toContain("run the check first")
+  expect(hint("problem_issue_link")).toContain("Issues tab")
 })
 
 const SCRIPTED = new Set(["summary_filled", "verification_filled", "prompt_filled"])

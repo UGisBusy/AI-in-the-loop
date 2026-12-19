@@ -30,7 +30,8 @@
           "question": "Does the description link the issue this PR belongs to, for example 'Closes #123' or an issue URL?",
           "fail_if": [
             "The description names no issue that this PR closes or works on, neither as '#N' nor as an issue URL. 'Closes', 'Fixes', 'Resolves', 'Refs', 'Part of' and a sentence naming the issue all count. A '#N' that only mentions another PR or issue for comparison doesn't count."
-          ]
+          ],
+          "fix_hint": "Tell the contributor to look in the repository's Issues tab for the issue this PR solves, then add 'Closes #N' with its number. Don't guess an issue number."
         }
       ]
     },
@@ -88,7 +89,8 @@
             "The section only says a check is planned or expected, such as 'will test', 'should work' or 'TODO', not that it was done.",
             "The section names checks but never says how they turned out, such as passed, failed or what was observed."
           ],
-          "na_if": "There is no Verification heading, or its section is empty or only the template placeholder '-'. The script check verification_filled reports that."
+          "na_if": "There is no Verification heading, or its section is empty or only the template placeholder '-'. The script check verification_filled reports that.",
+          "fix_hint": "Tell the contributor to run the check first, naming a test file or command from the diff, and then write what they ran and how it turned out. Don't suggest a result they haven't seen."
         },
         {
           "id": "verification_tests",

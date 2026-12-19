@@ -11,6 +11,8 @@ export const Point = Schema.Struct({
   question: NonBlank,
   fail_if: Schema.optionalKey(Schema.Array(NonBlank)),
   na_if: Schema.optionalKey(NonBlank),
+  /** How the fix for a failure should read, for points where a bare request leaves the author stuck. */
+  fix_hint: Schema.optionalKey(NonBlank),
   priority: Priority,
 })
 export type Point = typeof Point.Type
