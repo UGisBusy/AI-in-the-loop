@@ -2,7 +2,8 @@ import { readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { Effect, Schema } from "effect"
 import { handlers } from "../src/checks.ts"
-import type { Criteria, LoadCriteria } from "../src/criteria.ts"
+import { buildRequest } from "../src/context.ts"
+import { type Criteria, dispatch, type LoadCriteria, loadCriteria } from "../src/criteria.ts"
 import { loadContext, type Preparation, replay } from "../src/replay.ts"
 import { DecodeError, decodeStrict, NonBlank } from "../src/schema.ts"
 
@@ -22,6 +23,9 @@ export const Expected = Schema.Struct({
 export type Row = { readonly case: string; readonly id: string; readonly expected: Status; readonly got: Status | "invalid" }
 export type Agreement = { readonly rows: ReadonlyArray<Row>; readonly agreed: number; readonly total: number }
 export type FrozenDependencies = Preparation & { readonly loadCriteria: LoadCriteria }
+
+/** The real N4 functions, which the command uses unless a test passes others. */
+export const installed: FrozenDependencies = { dispatch, buildRequest, loadCriteria }
 
 const decodeExpected = decodeStrict(Expected, "expected labels")
 
@@ -82,15 +86,11 @@ export const report = ({ rows, agreed, total }: Agreement) =>
 export const USAGE = "usage: bun eval/frozen.ts <criteria.json> <cases-dir>"
 
 /** Runs the comparison and returns the exit code: 0 after a run, 1 on an error, 2 on wrong arguments. */
-export const main = async (args: ReadonlyArray<string>, dependencies?: FrozenDependencies) => {
+export const main = async (args: ReadonlyArray<string>, dependencies: FrozenDependencies = installed) => {
   const [criteriaPath, casesDir] = args
   if (args.length !== 2 || !criteriaPath || !casesDir) {
     console.error(USAGE)
     return 2
-  }
-  if (!dependencies) {
-    console.error("frozen requires N4")
-    return 1
   }
   const exit = await Effect.runPromiseExit(runFrozen(criteriaPath, casesDir, dependencies))
   if (exit._tag === "Failure") {

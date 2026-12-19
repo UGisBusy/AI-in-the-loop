@@ -111,7 +111,7 @@ bun test test/frozen.test.ts
 
 Expected: `5 pass`, `0 fail`. The test expects 23 of 24 points to agree. The one disagreement is `pr1415 problem_impact`.
 
-The standalone command `bun eval/frozen.ts test/fixtures/criteria.json test/fixtures/frozen` from the [N7 plan](reviewer_plan.md#n7) currently prints `frozen requires N4` and exits 1, because it doesn't load the criteria code. Record it as a known gap, not as your failure.
+The standalone command `bun eval/frozen.ts test/fixtures/criteria.json test/fixtures/frozen` from the [N7 plan](reviewer_plan.md#n7) prints one line per disagreement and ends with `agreement: 23/24 (95.8%)`.
 
 ## Troubleshooting
 

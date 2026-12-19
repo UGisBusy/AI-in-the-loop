@@ -87,12 +87,13 @@ test("labels with an extra field or an unknown status are rejected", async () =>
 })
 
 // AI-written.
-test("the command prints disagreements and the agreement, and exits 2 without arguments", () => {
-  const ok = Bun.spawnSync(["bun", "test/frozen-command.ts", criteriaPath, casesDir], { cwd: reviewer, env: { PATH: process.env.PATH ?? "" } })
+test("eval/frozen.ts run directly uses the real criteria and request functions", () => {
+  const ok = Bun.spawnSync(["bun", "eval/frozen.ts", criteriaPath, casesDir], { cwd: reviewer, env: { PATH: process.env.PATH ?? "" } })
+  expect(ok.stderr.toString()).toBe("")
   expect(ok.exitCode).toBe(0)
   expect(ok.stdout.toString()).toContain(`agreement: ${AGREED}/24`)
 
-  const usage = Bun.spawnSync(["bun", "test/frozen-command.ts"], { cwd: reviewer, env: { PATH: process.env.PATH ?? "" } })
+  const usage = Bun.spawnSync(["bun", "eval/frozen.ts"], { cwd: reviewer, env: { PATH: process.env.PATH ?? "" } })
   expect(usage.exitCode).toBe(2)
   expect(usage.stderr.toString()).toContain("usage: bun eval/frozen.ts <criteria.json> <cases-dir>")
 })
