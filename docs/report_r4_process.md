@@ -104,7 +104,7 @@ No Phase 3 review used GitHub's *Request changes* state. Every request above was
 - **Stacked branches cost extra PRs.** #41 still targeted the merged N1 branch, and #45 and #46 had to reach `main` through [#53](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/53).
 - **The work was uneven.** In Phase 3 one member wrote most of the code (73 of 84 commits since CP2), and the others' code started only after N1 merged on 16 Dec.
 
-## 5. Four accounts (TODO)
+## 5. Four accounts
 
 Each member comments their account on the R4 PR by **20 Dec, 12:00**, answering: what went well, what didn't, and one thing you would change. UGisBusy collects the comments and adds them here, quoted with only spelling and grammar fixed.
 
@@ -116,13 +116,16 @@ Each member comments their account on the R4 PR by **20 Dec, 12:00**, answering:
   - *What went well:* "Review caught real defects before merge: in #41 I found that the repeat-point test still passed without the repeat check, and the reviews on my N2 renderer (#49) found six issues that were fixed and rechecked in `6e84a05`."
   - *What didn't:* "I merged #40 before UGisBusy's review had been seen, so their four points needed the follow-up #47."
   - *One thing I would change:* "I would not merge a PR until its assigned checker has approved it, even when the merge seems urgent."
-- **sohanksome:** TODO
+- **sohanksome:**
+  - *What went well:* "The teamwork went well. For example, heyvrann caught the N9 bug in my N7 code and told me to fix it."
+  - *What didn't:* "In N7, I had a hard time labeling by myself, because there was quite a lot of labeling to do, and there were some disagreements between my decisions and the bot's. It took me some time to think about the final decision."
+  - *One thing I would change:* "I would start the labeling earlier, because it is an important task for the project. I was a little rushed when labeling them."
 - **UGisBusy:**
   - *What went well:* "The implementation plan. Daniel did an excellent job of introducing us to the tools and the steps, and the resulting tool worked as planned."
   - *What didn't:* "The planned review and code steward rotation. Because of the time, the reviews were a little hard to keep track of, and some PRs even merged before their prerequisites."
   - *One thing I would change:* "Keep the plan table updated as we go, even though it adds more work while time is running out."
 
-## 6. Three things we would do differently (TODO)
+## 6. Three things we would do differently
 
 UGisBusy proposes the five changes below, based on the record. Each member comments on the R4 PR by **20 Dec, 12:00** with the ones they agree with, and can add their own suggestions. We keep the three that all four agree on.
 
@@ -132,12 +135,14 @@ UGisBusy proposes the five changes below, based on the record. Each member comme
 4. **Give every member a code path that doesn't wait for the shared base.** For example, write against the agreed interfaces with stubs while N1 is in review. (From: 73 of 84 commits since CP2 by one member; the others started on 16 Dec.)
 5. **Don't stack a PR on a branch that may merge first.** Retarget to `main` as soon as the base merges. (From: #41, #53.)
 
-**Agreement so far** (✓ agrees):
+**Agreement** (✓ agrees):
 
 | Proposal | Daniel | heyvrann | sohanksome | UGisBusy |
 | --- | :-: | :-: | :-: | :-: |
-| 1. Record the steward turn at the start of the window | ✓ | ✓ | | ✓ |
-| 2. Use *Request changes* for every defect | ✓ | ✓ | | ✓ |
-| 3. Run one live end-to-end review on the first integrated commit | ✓ | ✓ | | |
-| 4. Give every member a code path that doesn't wait for the shared base | ✓ | ✓ | | ✓ |
-| 5. Don't stack a PR on a branch that may merge first | | ✓ | | ✓ |
+| 1. Record the steward turn at the start of the window | ✓ | ✓ | ✓ | ✓ |
+| 2. Use *Request changes* for every defect | ✓ | ✓ | ✓ | ✓ |
+| 3. Run one live end-to-end review on the first integrated commit | ✓ | ✓ | ✓ | |
+| 4. Give every member a code path that doesn't wait for the shared base | ✓ | ✓ | ✓ | ✓ |
+| 5. Don't stack a PR on a branch that may merge first | | ✓ | ✓ | ✓ |
+
+All four agree on proposals 1, 2 and 4, so these are the three things we would do differently. Proposals 3 and 5 each had three of the four.
