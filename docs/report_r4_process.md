@@ -8,7 +8,7 @@
 
 ### Steward rotation: planned and actual
 
-**TODO:** keep this table updated with new reviews and merges until submission.
+**Cutoff:** this table records reviews and merges up to 20 Dec. The last PR it includes is [#66](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/66). Later PRs aren't recorded here; report PRs go in the [Report writing](#report-writing) table.
 
 The [plan](cp3_evidence.md#steward-rotation) gave each of us a 24-hour window, with a handoff to heyvrann for Daniel's own PRs in the last window. In 27 merged PRs since 12 Dec, heyvrann merged 17, Daniel 8, sohanksome 1 and UGisBusy 1.
 
@@ -26,7 +26,7 @@ The rotation didn't go as planned. The code arrived later than the windows assum
 
 ### Code and reviews since CP2
 
-**TODO:** keep this table updated with new reviews and merges until submission.
+**Cutoff:** this table records reviews and merges up to 20 Dec. The last PR it includes is [#66](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/66). Later PRs aren't recorded here; report PRs go in the [Report writing](#report-writing) table.
 
 | Person | Merged code PRs | Other merged PRs | Reviews |
 | --- | --- | --- | --- |
@@ -70,11 +70,11 @@ UGisBusy wrote the session procedure (E1, [#51](https://github.com/sohanksome/PR
 | R4 Process | UGisBusy (text by Claude from the repository record) | Daniel | This draft |
 | R8 Assembly | Daniel | heyvrann | ⬜ |
 
-**TODO:** confirm the actual writer of each section when R8 assembles the PDF.
+Daniel updates this table with the report PRs and confirms each section's writer when assembling R8.
 
 ## 3. How review changed the code
 
-**TODO:** keep this table updated with new reviews and merges until submission.
+**Cutoff:** this table records reviews and merges up to 20 Dec. The last PR it includes is [#66](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/66). Later PRs aren't recorded here; report PRs go in the [Report writing](#report-writing) table.
 
 | PR (author) | What the reviewer found | What changed | Rechecked |
 | --- | --- | --- | --- |
