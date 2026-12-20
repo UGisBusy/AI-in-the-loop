@@ -154,3 +154,12 @@
 **Why:** We use a private copy of linkedin-mcp-server for two reasons. First, the test PRs stay off the real project, and only the team sees participants' GitHub usernames. Second, linkedin-mcp-server is the project Comb is built for, so once Comb's reviews provide actual value, it can move straight to the public repo.\
 **Alternative rejected:** A tiny standalone demo repository (Wordstats-demo, a one-file Python script). It is easier for participants to understand, but the results would only show how the bot does on a toy project.\
 **Led by:** Daniel
+
+## 2026-12-20 — CP3 code steward turn of sohanksome, recorded late
+**What:** My [proposed window](docs/cp3_evidence.md#steward-rotation) was 14 Dec noon to 15 Dec noon, for N2, N4, N5 and E1. I reviewed all four, but on 16 and 17 Dec, after the window, and this record comes on 20 Dec.
+1. **N5** ([#44](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/44)): [approved with three comments](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/44#pullrequestreview-6368070757) on 16 Dec (oldest marker comment, `/collaborators` permission values, unreadable criteria file); merged by heyvrann on 17 Dec
+2. **N2** ([#49](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/49)): [approved with comments](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/49#pullrequestreview-6367766194) on 16 Dec, then [rechecked the fixes on `6e84a05`](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/49#pullrequestreview-6391527941) and merged on 17 Dec
+3. **N4** ([#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52)): [approved](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52#pullrequestreview-6391603385) on 17 Dec after running the N7 cases through the real functions; merged by Daniel on 17 Dec
+4. **E1** ([#51](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/51)): [approved](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/51#pullrequestreview-6391632115) on 17 Dec and [again after the revision](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/51#pullrequestreview-6393614054); merged by Daniel on 20 Dec
+
+**Led by:** sohanksome
