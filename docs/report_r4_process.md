@@ -15,7 +15,7 @@ The [plan](cp3_evidence.md#steward-rotation) gave each of us a 24-hour window, w
 | Planned window | Steward | What happened |
 | --- | --- | --- |
 | 13 Dec to 14 Dec noon | heyvrann | Merged the plan ([#35](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/35), [#36](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/36)). The reviewer code wasn't ready until 15 Dec. |
-| 14 Dec noon to 15 Dec noon | sohanksome | Reviewed all four PRs in the window (N5 [#44](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/44), N2 [#49](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/49), N4 [#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52), E1 [#51](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/51)) All four opened after the window ended, on 15 and 16 Dec. sohanksome reviewed them on 16 and 17 Dec and merged #49 on 17 Dec. |
+| 14 Dec noon to 15 Dec noon | sohanksome | The four PRs planned for the window (N5 [#44](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/44), N2 [#49](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/49), N4 [#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52), E1 [#51](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/51)) all opened after it ended, on 15 and 16 Dec. sohanksome reviewed them on 16 and 17 Dec and merged #49 on 17 Dec. |
 | 15 Dec noon to 16 Dec noon | UGisBusy | Reviewed N1 [#40](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/40) and N3a [#41](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/41) on 16 Dec, and approved N6 [#42](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/42), [#43](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/43), N3b [#45](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/45) and N8 [#46](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/46) on 16 and 17 Dec. heyvrann merged them. UGisBusy merged [#55](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/55) on 17 Dec. |
 | 16 Dec noon to 24 Dec | Daniel, with heyvrann for Daniel's PRs | heyvrann merged Daniel's PRs, as planned (14 PRs, 16 to 18 Dec). Daniel merged N7 [#50](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/50), N4 [#52](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/52), [#56](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/56), R6 [#60](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/60), and sohanksome's [#61](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/61) and [#63](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/63) on 19 Dec. |
 
@@ -108,7 +108,10 @@ No Phase 3 review used GitHub's *Request changes* state. Every request above was
 
 Each member comments their account on the R4 PR by **20 Dec, 12:00**, answering: what went well, what didn't, and one thing you would change. UGisBusy collects the comments and adds them here, quoted with only spelling and grammar fixed.
 
-- **Daniel:** TODO
+- **Daniel:**
+  - *What went well:* "Building a test repository from the E1 steps before the first session found the start-up defect in time (#54). Reviewers reran the code on Windows, WSL and macOS and found real bugs."
+  - *What didn't:* "I wrote most of the reviewer code, so the others waited for N1 before they could start. Comb checks only the PR description; on linkedin-mcp-server I want a review of the code as well (#65)."
+  - *One thing I would change:* "Split the code so each of us owns a path from the first day, and run one live review end to end before we plan anything on it."
 - **heyvrann:**
   - *What went well:* "Review caught real defects before merge: in #41 I found that the repeat-point test still passed without the repeat check, and the reviews on my N2 renderer (#49) found six issues that were fixed and rechecked in `6e84a05`."
   - *What didn't:* "I merged #40 before UGisBusy's review had been seen, so their four points needed the follow-up #47."
@@ -133,8 +136,8 @@ UGisBusy proposes the five changes below, based on the record. Each member comme
 
 | Proposal | Daniel | heyvrann | sohanksome | UGisBusy |
 | --- | :-: | :-: | :-: | :-: |
-| 1. Record the steward turn at the start of the window | | ✓ | | ✓ |
-| 2. Use *Request changes* for every defect | | ✓ | | ✓ |
-| 3. Run one live end-to-end review on the first integrated commit | | ✓ | | |
-| 4. Give every member a code path that doesn't wait for the shared base | | ✓ | | ✓ |
+| 1. Record the steward turn at the start of the window | ✓ | ✓ | | ✓ |
+| 2. Use *Request changes* for every defect | ✓ | ✓ | | ✓ |
+| 3. Run one live end-to-end review on the first integrated commit | ✓ | ✓ | | |
+| 4. Give every member a code path that doesn't wait for the shared base | ✓ | ✓ | | ✓ |
 | 5. Don't stack a PR on a branch that may merge first | | ✓ | | ✓ |
