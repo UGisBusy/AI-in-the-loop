@@ -42,8 +42,8 @@ These came from the team's design work rather than from a single test, but they 
 
 | Change | From | Owner | When |
 | --- | --- | --- | --- |
-| The verification fix tells the author to run the test first, then write what happened. | P1, P2 left verification unfixed | sohanksome | Before 21 Dec. PR: [#63](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/63) |
-| The issue-link fix tells the author to check the repository's Issues tab, then add "Closes #N". | P1, P2 didn't know which issue to link | sohanksome | Before 21 Dec. PR: [#63](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/63) |
-| Polish findings fold into a collapsed section. | P2 found most of the review unhelpful | heyvrann | Before 21 Dec. PR: TODO |
+| The verification fix tells the author to run the test first, then write what happened. | P1, P2 left verification unfixed | sohanksome | Merged in [#63](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/63) |
+| The issue-link fix tells the author to check the repository's Issues tab, then add "Closes #N". | P1, P2 didn't know which issue to link; P3 didn't link it in the task with the bot either | sohanksome | Merged in [#63](https://github.com/sohanksome/PR-message-quality-assurance-bot/pull/63) |
+| Polish findings fold into a collapsed section. | P2 found most of the review unhelpful; none of P1–P3 acted on a Polish finding | heyvrann | Before 21 Dec. PR: TODO |
 
 Features freeze after the presentation on 21 Dec, so a change not merged by then moves to "deferred" here, with its reason.
